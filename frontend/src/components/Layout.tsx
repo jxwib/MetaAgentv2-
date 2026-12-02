@@ -26,7 +26,7 @@ export default function Layout() {
           </div>
           <div>
             <div className="font-semibold text-white leading-tight">MetaAgent</div>
-            <div className="text-[11px] text-slate-400">Intent-aware oversight</div>
+            <div className="text-[11px] text-slate-400">Agent oversight</div>
           </div>
         </div>
         <nav className="px-3 space-y-1 flex-1">

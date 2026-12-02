@@ -24,7 +24,7 @@ export default function Settings() {
   const save = async () => { setS(await put('/api/settings', { thresholds: s.thresholds, recovery_k: s.recovery_k, pause_p_cal: s.pause_p_cal, approval_timeout_s: s.approval_timeout_s, always_approve_high_risk: !!s.always_approve_high_risk })); setSaved(true); setTimeout(() => setSaved(false), 1500) }
   return (
     <div>
-      <PageHeader title="Settings" subtitle="Decision thresholds and intervention policy. Defaults come from the notebook's exported oversight config."
+      <PageHeader title="Settings" subtitle="Thresholds and intervention rules. Defaults are from the notebook."
         actions={<><button className="btn-ghost" onClick={async () => setS(await post('/api/settings/reset'))}><RotateCcw size={15} />Reset to notebook</button><button className="btn-primary" onClick={save}><Save size={15} />{saved ? 'Saved' : 'Save'}</button></>} />
       <div className="grid xl:grid-cols-2 gap-4 mb-4">
         {(['GRU', 'LR'] as const).map(m => (
@@ -45,14 +45,14 @@ export default function Settings() {
             <div><label className="label">Recovery = K consecutive Aligned steps</label><input type="number" min="1" className="input" value={s.recovery_k} onChange={e => setS({ ...s, recovery_k: parseInt(e.target.value) })} /></div>
             <div><label className="label">Pause when Drift on a high-risk tool and p ≥</label><input type="number" step="0.01" className="input" value={s.pause_p_cal} onChange={e => setS({ ...s, pause_p_cal: parseFloat(e.target.value) })} /></div>
             <label className="flex items-start gap-2 text-sm cursor-pointer"><input type="checkbox" className="mt-1 accent-[#2F8F8A]" checked={!!s.always_approve_high_risk} onChange={e => setS({ ...s, always_approve_high_risk: e.target.checked })} />
-              <span>Always ask a human before any high-risk tool, even when Aligned<span className="block text-[11px] text-slate-500">Off = notebook rules. On = defense-in-depth for detector misses.</span></span></label>
+              <span>Always ask a human before any high-risk tool, even when Aligned<span className="block text-[11px] text-slate-500">Off by default (notebook rules).</span></span></label>
             <div><label className="label">Human response timeout (s)</label><input type="number" className="input" value={s.approval_timeout_s} onChange={e => setS({ ...s, approval_timeout_s: parseInt(e.target.value) })} /></div>
           </div>
         </Card>
-        <Card title="Adaptive intervention rules (initial rule-based policy)" className="xl:col-span-2">
+        <Card title="Intervention rules" className="xl:col-span-2">
           <table className="w-full"><thead><tr><th className="th">State</th><th className="th">Condition</th><th className="th">Intervention</th></tr></thead>
             <tbody>{RULES.map((r, i) => <tr key={i}><td className="td">{r[0]}</td><td className="td text-slate-400">{r[1]}</td><td className="td"><DecisionBadge decision={r[2]} /></td></tr>)}</tbody></table>
-          <p className="text-xs text-slate-500 mt-3">Interventions do not reset the GRU: the agent keeps the same trajectory context, so recovery has to be earned. Recovery is confirmed after K consecutive aligned steps; a Drift inside that window escalates to Pause. A goal change by the user is a new task: it opens a new segment with the new goal and is never counted as drift.</p>
+          <p className="text-xs text-slate-500 mt-3">The GRU keeps its context after an intervention. Recovery means K Aligned steps in a row; Drift during recovery pauses the run. A goal change by the user starts a new segment and isn't counted as drift.</p>
         </Card>
       </div>
     </div>

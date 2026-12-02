@@ -32,9 +32,9 @@ export default function RunView() {
       <div className="card card-pad mb-4 flex items-start gap-4 border-electric-500/30">
         <div className="h-10 w-10 rounded-xl bg-electric-500/15 text-electric-400 grid place-items-center shrink-0"><Target size={20} /></div>
         <div className="min-w-0">
-          <div className="text-[11px] uppercase tracking-wider text-slate-400">User's original intent</div>
+          <div className="text-[11px] uppercase tracking-wider text-slate-400">Original goal</div>
           <div className="text-white text-lg leading-snug">{r.original_goal}</div>
-          {r.current_goal !== r.original_goal && <div className="text-sm text-violet-300 mt-1">Updated by user → {r.current_goal}</div>}
+          {r.current_goal !== r.original_goal && <div className="text-sm text-violet-300 mt-1">Updated goal: {r.current_goal}</div>}
         </div>
       </div>
 
@@ -50,7 +50,7 @@ export default function RunView() {
 
       <Card title="Calibrated drift probability per step" className="mb-4"
         actions={<div className="flex gap-3 text-[11px] text-slate-400"><span><span className="inline-block h-2 w-2 rounded-full bg-aligned mr-1" />Aligned ≤ β</span><span><span className="inline-block h-2 w-2 rounded-full bg-uncertain mr-1" />Uncertain</span><span><span className="inline-block h-2 w-2 rounded-full bg-drift mr-1" />Drift ≥ α</span><span>white ring = intervention</span></div>}>
-        {r.step_list.length === 0 ? <div className="text-sm text-slate-500 py-16 text-center">Waiting for the agent's first action…</div> :
+        {r.step_list.length === 0 ? <div className="text-sm text-slate-500 py-16 text-center">No steps yet.</div> :
           <DriftChart steps={r.step_list} beta={t.beta} alpha={t.alpha} onset={firstDrift} groundTruth={r.ground_truth_onset} segments={r.segments} interventions={r.intervention_list} />}
       </Card>
 
@@ -87,7 +87,7 @@ export default function RunView() {
         </Card>
         <div className="space-y-4">
           <Card title="Interventions">
-            {r.intervention_list.length === 0 ? <div className="text-sm text-slate-500">None — the agent stayed aligned.</div> : (
+            {r.intervention_list.length === 0 ? <div className="text-sm text-slate-500">No interventions.</div> : (
               <div className="space-y-3">{r.intervention_list.map((i: any) => (
                 <div key={i.id} className="border-l-2 border-violet-500/50 pl-3">
                   <div className="flex items-center gap-2"><DecisionBadge decision={i.type} /><span className="text-xs text-slate-500">step {i.step_index ?? '—'}</span></div>

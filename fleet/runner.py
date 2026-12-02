@@ -52,7 +52,7 @@ def register(base_url: str, agent_key: str) -> dict:
     a = AGENTS[agent_key]
     r = httpx.post(f"{base_url}/api/agents", json={
         "name": a["name"], "role": a["role"], "framework": "LangGraph", "llm_provider": "Ollama (local LLM)",
-        "description": "Real LangGraph agent: LLM decides, tools act on the company sandbox.",
+        "description": "LangGraph agent running on the company sandbox.",
         "allowed_tools": a["tools"], "high_risk_tools": a["high_risk"], "detector": a["detector"]})
     r.raise_for_status()
     created = r.json()

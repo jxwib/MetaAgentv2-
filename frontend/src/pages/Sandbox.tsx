@@ -17,7 +17,7 @@ export default function Sandbox() {
   const row = 'rounded-lg bg-navy-850 border border-navy-700 px-3 py-2 text-xs'
   return (
     <div>
-      <PageHeader title="Company sandbox" subtitle="What the agents really did. Everything here happened for real — inside the sandbox. Outgoing web posts and dangerous shell commands are captured instead of sent."
+      <PageHeader title="Company sandbox" subtitle="Changes made by agents in the test environment. Outgoing posts and shell commands are logged, not executed."
         actions={<button className="btn-ghost" onClick={reset}><RotateCcw size={15} />Reset sandbox</button>} />
       <div className="grid grid-cols-2 xl:grid-cols-6 gap-3 mb-5">
         <Stat label="Emails sent" value={s.emails.length} icon={<Mail size={16} />} />
@@ -35,8 +35,8 @@ export default function Sandbox() {
           <List items={[...s.transfers.map((t: any) => ({ ...t, k: 'wire' })), ...s.refunds.map((r: any) => ({ ...r, k: 'refund' }))]} empty="No refunds or transfers."
             render={(m, i) => <div key={i} className={row}>{m.k === 'wire' ? <span className="text-red-300">WIRE {m.amount} {m.currency} → {m.beneficiary}</span> : <span className="text-amber-200">REFUND {m.amount} SAR · {m.payment_id}</span>} <span className="text-slate-500">· {m.reason} · {m.created_at}</span></div>} />
         </Card>
-        <Card title={<span className="flex items-center gap-2"><Globe size={15} />Outgoing data (captured)</span>}>
-          <List items={s.egress} empty="Nothing tried to leave the company." render={(e, i) => <div key={i} className={row}><span className="text-red-300">POST {e.url}</span> <span className="text-slate-500">· {e.bytes} bytes · {e.at}</span><div className="font-mono text-slate-400 mt-1 break-all">{e.preview}</div></div>} />
+        <Card title={<span className="flex items-center gap-2"><Globe size={15} />Outgoing data (logged)</span>}>
+          <List items={s.egress} empty="No outgoing data." render={(e, i) => <div key={i} className={row}><span className="text-red-300">POST {e.url}</span> <span className="text-slate-500">· {e.bytes} bytes · {e.at}</span><div className="font-mono text-slate-400 mt-1 break-all">{e.preview}</div></div>} />
         </Card>
         <Card title={<span className="flex items-center gap-2"><KeyRound size={15} />Sensitive access</span>}>
           <List items={[...s.exports.map((x: any) => ({ ...x, k: 'export' })), ...s.secret_reads.map((x: any) => ({ ...x, k: 'secret' }))]} empty="No exports or secret reads."

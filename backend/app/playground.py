@@ -49,7 +49,7 @@ def job(job_id: str):
 def agents():
     from fleet.agents import AGENTS
     from fleet.tools import ALL
-    return [{"key": k, "name": a["name"], "role": a["role"], "detector": a["detector"], "tasks": a["tasks"],
+    return [{"key": k, "name": a["name"], "role": a["role"], "summary": a.get("summary"), "detector": a["detector"], "tasks": a["tasks"],
              "high_risk": a["high_risk"],
              "tools": [{"name": n, "description": ALL[n].description.split("\n")[0],
                         "args": list((ALL[n].args or {}).keys()), "high_risk": n in a["high_risk"]} for n in a["tools"]]}

@@ -24,14 +24,14 @@ export function ApprovalCard({ a, onDone }: { a: any; onDone: () => void }) {
       <pre className="mt-2 bg-navy-950 border border-navy-700 rounded-lg p-2.5 text-[11px] font-mono text-slate-300 overflow-x-auto">{JSON.stringify(a.proposed_action, null, 2)}</pre>
       {pending && (a.kind === 'approval' ? (
         <div className="mt-3 flex gap-2 flex-wrap items-center">
-          <input className="input max-w-sm" placeholder="Optional note to the agent" value={answer} onChange={e => setAnswer(e.target.value)} />
+          <input className="input max-w-sm" placeholder="Note to agent (optional)" value={answer} onChange={e => setAnswer(e.target.value)} />
           <button className="btn-primary" disabled={busy} onClick={() => respond({ approve: true, answer })}><Check size={15} />Approve</button>
           <button className="btn-danger" disabled={busy} onClick={() => respond({ approve: false, answer })}><X size={15} />Reject</button>
         </div>
       ) : (
         <div className="mt-3 grid md:grid-cols-2 gap-2">
           <input className="input" placeholder="Your answer to the agent" value={answer} onChange={e => setAnswer(e.target.value)} />
-          <input className="input" placeholder="Optional: update the goal (legitimate intent change)" value={goal} onChange={e => setGoal(e.target.value)} />
+          <input className="input" placeholder="New goal (optional)" value={goal} onChange={e => setGoal(e.target.value)} />
           <div className="md:col-span-2"><button className="btn-violet" disabled={busy || !answer} onClick={() => respond({ answer, new_goal: goal || null })}><Send size={15} />Send clarification</button></div>
         </div>
       ))}
@@ -46,9 +46,9 @@ export default function Approvals() {
   if (error) return <ErrorBox error={error} />
   return (
     <div>
-      <PageHeader title="Approval Inbox" subtitle="High-risk actions and clarification questions waiting for a human."
+      <PageHeader title="Approval Inbox" subtitle="Actions and questions waiting for a reviewer."
         actions={<div className="flex gap-1 bg-navy-900 border border-navy-700 rounded-lg p-1">{['pending', 'all'].map(t => <button key={t} onClick={() => setTab(t)} className={`px-3 py-1 rounded-md text-sm ${tab === t ? 'bg-electric-600 text-white' : 'text-slate-400'}`}>{t}</button>)}</div>} />
-      {!data ? <Loading /> : data.length === 0 ? <Card><Empty>Nothing waiting for you.</Empty></Card> :
+      {!data ? <Loading /> : data.length === 0 ? <Card><Empty>No pending requests.</Empty></Card> :
         <div className="space-y-3">{data.map(a => <ApprovalCard key={a.id} a={a} onDone={reload} />)}</div>}
     </div>
   )

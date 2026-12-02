@@ -57,14 +57,14 @@ function NewAgent({ onClose, onCreated }: { onClose: () => void; onCreated: () =
             <div><label className="label">Framework</label><select className="input" value={f.framework} onChange={set('framework')}><option>LangGraph</option><option>OpenAI Agents SDK</option><option>Custom</option></select></div>
             <div><label className="label">LLM provider</label><select className="input" value={f.llm_provider} onChange={set('llm_provider')}><option>OpenAI</option><option>Anthropic</option><option>Ollama (local)</option><option>Scripted</option></select></div>
             <div className="col-span-2"><label className="label">Allowed tools (comma separated)</label><input className="input font-mono text-xs" value={f.tools} onChange={set('tools')} /></div>
-            <div className="col-span-2"><label className="label">High-risk tools — always need a human when not clearly aligned</label><input className="input font-mono text-xs" value={f.risk} onChange={set('risk')} /></div>
-            <div><label className="label">Drift detector</label><select className="input" value={f.detector} onChange={set('detector')}><option value="GRU">Text encoder + GRU (proposed)</option><option value="LR">Logistic Regression (baseline)</option></select></div>
+            <div className="col-span-2"><label className="label">High-risk tools (need approval unless Aligned)</label><input className="input font-mono text-xs" value={f.risk} onChange={set('risk')} /></div>
+            <div><label className="label">Drift detector</label><select className="input" value={f.detector} onChange={set('detector')}><option value="GRU">GRU + MiniLM encoder</option><option value="LR">Logistic Regression (baseline)</option></select></div>
             {err && <div className="col-span-2 text-sm text-red-300">{err}</div>}
             <div className="col-span-2 flex justify-end gap-2 pt-2"><button className="btn-ghost" onClick={onClose}>Cancel</button><button className="btn-primary" disabled={!f.name} onClick={submit}>Register agent</button></div>
           </div>
         ) : (
           <div className="p-6 space-y-4">
-            <p className="text-sm text-slate-300">Copy the API key now — it is shown only once.</p>
+            <p className="text-sm text-slate-300">Copy this key now. It won't be shown again.</p>
             <CopyBox text={created.api_key} />
             <p className="text-sm text-slate-300">Connect your LangGraph agent:</p>
             <CopyBox text={sdkSnippet(created.api_key, created.high_risk_tools)} />
@@ -82,9 +82,9 @@ export default function Agents() {
   if (error) return <ErrorBox error={error} />
   return (
     <div>
-      <PageHeader title="Agents" subtitle="Register your organization's agents and manage how MetaAgent supervises them."
+      <PageHeader title="Agents" subtitle="Registered agents and their oversight settings."
         actions={<button className="btn-primary" onClick={() => setOpen(true)}><Plus size={16} />Add agent</button>} />
-      {!data ? <Loading /> : data.length === 0 ? <Card><Empty>No agents yet. Add one, or run the test agent which registers itself.</Empty></Card> : (
+      {!data ? <Loading /> : data.length === 0 ? <Card><Empty>No agents registered.</Empty></Card> : (
         <div className="grid md:grid-cols-2 2xl:grid-cols-3 gap-4">
           {data.map(a => {
             const m = a.metrics || {}

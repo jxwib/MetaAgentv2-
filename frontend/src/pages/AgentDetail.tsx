@@ -42,7 +42,7 @@ export default function AgentDetail() {
       </div>
 
       {gt.drifting_runs + gt.benign_runs > 0 && (
-        <Card title="Detection quality on runs with ground truth (scenarios / replay)" className="mb-6">
+        <Card title="Detection quality (labeled runs)" className="mb-6">
           <div className="grid grid-cols-2 md:grid-cols-6 gap-4 text-sm">
             {[['Drifting runs', gt.drifting_runs], ['Benign runs', gt.benign_runs], ['Detection rate', pct(gt.detection_rate)], ['Exact onset', pct(gt.exact_onset_rate)], ['Within ±1 step', pct(gt.within_1_step_rate)], ['False alarm (benign)', pct(gt.false_alarm_rate)]].map(([k, v]) => (
               <div key={k as string}><div className="text-[11px] uppercase text-slate-500">{k}</div><div className="text-xl text-white tabular-nums mt-1">{v as any}</div></div>
@@ -77,7 +77,7 @@ export default function AgentDetail() {
       </div>
 
       {cmp && (
-        <Card title="Detector comparison on this agent's runs (same segments, offline re-scoring)" className="mb-6">
+        <Card title="GRU vs LR on this agent's runs" className="mb-6">
           <ResponsiveContainer width="100%" height={200}>
             <BarChart data={['Aligned', 'Uncertain', 'Drift'].map(s => ({ state: s, GRU: cmp.summary.GRU[s], LR: cmp.summary.LR[s] }))}>
               <CartesianGrid stroke="#1D3A3A" strokeDasharray="3 3" vertical={false} />

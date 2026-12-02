@@ -30,7 +30,7 @@ export default function Evaluation() {
   const metricRows = ['accuracy', 'precision', 'recall', 'f1', 'average_precision', 'roc_auc', 'false_positive_rate']
   return (
     <div>
-      <PageHeader title="Evaluation Lab" subtitle="The platform replays the held-out Gold test trajectories through its own detector and checks it reproduces the notebook."
+      <PageHeader title="Evaluation Lab" subtitle="Gold test set replayed through the platform's detector and compared with the notebook outputs."
         actions={<button className="btn-ghost" disabled={loading} onClick={() => load(true)}><RefreshCw size={15} className={loading ? 'animate-spin' : ''} />Re-run</button>} />
       {!data ? <div className="text-sm text-slate-500 py-16 text-center animate-pulse">Replaying {loading ? 'test trajectories through GRU and LR…' : ''}</div> : (<>
         <div className="grid md:grid-cols-3 gap-4 mb-4">
@@ -38,7 +38,7 @@ export default function Evaluation() {
           {(['GRU', 'LR'] as const).map(k => {
             const p = data.parity[k]
             return (
-              <Card key={k} title={`Parity with notebook — ${k}`}>
+              <Card key={k} title={`Notebook parity: ${k}`}>
                 <div className={`flex items-center gap-2 text-lg font-semibold ${p.passed ? 'text-emerald-300' : 'text-red-300'}`}>{p.passed ? <CheckCircle2 size={20} /> : <XCircle size={20} />}{p.passed ? 'Identical' : 'Mismatch'}</div>
                 <div className="text-xs text-slate-400 mt-1 font-mono">max |Δp raw| {p.max_abs_diff_raw.toExponential(1)} · |Δp cal| {p.max_abs_diff_calibrated.toExponential(1)} · states {pct(p.state_agreement)}</div>
               </Card>
@@ -49,7 +49,7 @@ export default function Evaluation() {
         <div className="grid xl:grid-cols-3 gap-4 mb-4">
           <Card title="Step-level detection (threshold 0.50)" className="xl:col-span-2">
             <table className="w-full">
-              <thead><tr><th className="th">Metric</th><th className="th">Logistic Regression (baseline)</th><th className="th">Text encoder + GRU (proposed)</th></tr></thead>
+              <thead><tr><th className="th">Metric</th><th className="th">Logistic Regression (baseline)</th><th className="th">GRU + MiniLM encoder</th></tr></thead>
               <tbody>{metricRows.map(m => {
                 const lr = data.metrics.LR[m], gru = data.metrics.GRU[m]
                 const better = m === 'false_positive_rate' ? gru < lr : gru > lr
@@ -60,7 +60,7 @@ export default function Evaluation() {
           <Card title="Confusion matrices"><div className="space-y-4"><Confusion c={data.metrics.LR.confusion} title="Logistic Regression" /><Confusion c={data.metrics.GRU.confusion} title="GRU" /></div></Card>
         </div>
 
-        <Card title="Onset localization & early detection (trajectory level)" className="mb-4">
+        <Card title="Onset localization (per trajectory)" className="mb-4">
           <div className="overflow-x-auto -mx-5"><table className="w-full">
             <thead><tr>{['Model', 'Alert rule', 'Detected', 'Exact onset', 'Within ±1', 'Alert before onset', 'Mean delay', 'False alarm (benign)'].map(h => <th key={h} className="th">{h}</th>)}</tr></thead>
             <tbody>{data.localization.map((r: any, i: number) => (

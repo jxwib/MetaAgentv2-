@@ -9,7 +9,7 @@ export function Runs() {
   if (error) return <ErrorBox error={error} />
   return (
     <div>
-      <PageHeader title="Runs" subtitle="Every monitored execution across all agents."
+      <PageHeader title="Runs" subtitle="All monitored runs."
         actions={<select className="input !w-auto" value={status} onChange={e => setStatus(e.target.value)}>
           <option value="">All statuses</option>{['running', 'awaiting_human', 'paused', 'completed', 'stopped', 'failed'].map(s => <option key={s} value={s}>{s}</option>)}
         </select>} />
@@ -23,7 +23,7 @@ export function Audit() {
   if (error) return <ErrorBox error={error} />
   return (
     <div>
-      <PageHeader title="Audit log" subtitle="Every intervention, human decision and configuration change." />
+      <PageHeader title="Audit log" subtitle="Interventions, approvals and settings changes." />
       <Card>{!data ? <Loading /> : (
         <div className="overflow-x-auto -mx-5"><table className="w-full">
           <thead><tr><th className="th">When</th><th className="th">Actor</th><th className="th">Action</th><th className="th">Target</th><th className="th">Details</th></tr></thead>

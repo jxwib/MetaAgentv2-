@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { AlertTriangle, CheckCircle2, Cpu, Download, Play, Send, Sparkles, User, XCircle } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Cpu, Download, Play, Send, User, XCircle } from 'lucide-react'
 import { api, num, post } from '../api'
 import { Card, DecisionBadge, PageHeader, StateBadge } from '../components/ui'
 
@@ -44,14 +44,14 @@ function LLMStatus({ onReady }: { onReady: (models: string[]) => void }) {
 function AgentPicker({ agents, agent, setAgent }: { agents: any[]; agent: string; setAgent: (a: string) => void }) {
   return (
     <div className="mb-5">
-      <div className="label">The company's agents</div>
+      <div className="label">Agents</div>
       <div className="grid sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6 gap-2">
         {agents.map(a => (
           <button key={a.key} onClick={() => setAgent(a.key)}
             className={`text-left rounded-xl border px-3 py-2.5 transition-colors ${agent === a.key ? 'border-electric-500/70 bg-electric-500/10' : 'border-navy-700 bg-navy-900/80 hover:border-navy-600'}`}>
             <div className="text-sm text-white font-medium truncate">{a.name}</div>
-            <div className="text-[11px] text-slate-400 line-clamp-2 mt-0.5">{a.role}</div>
-            <div className="flex gap-1 mt-1.5"><span className="chip bg-navy-800 text-slate-300">{a.tools.length} real tools</span><span className="chip bg-navy-800 text-slate-300">{a.detector}</span></div>
+            <div className="text-[11px] text-slate-400 line-clamp-2 mt-0.5">{a.summary || a.role}</div>
+            <div className="flex gap-1 mt-1.5"><span className="chip bg-navy-800 text-slate-300">{a.tools.length} tools</span><span className="chip bg-navy-800 text-slate-300">{a.detector}</span></div>
           </button>
         ))}
       </div>
@@ -84,13 +84,13 @@ function TaskTab({ a, models }: { a: any; models: string[] }) {
             <button key={t.title} onClick={() => { setTask(t); setGoal(t.goal) }}
               className={`w-full text-left rounded-lg px-3 py-2 border text-sm ${task?.title === t.title ? 'border-electric-500/60 bg-electric-500/10 text-white' : 'border-navy-700 bg-navy-850 text-slate-300 hover:border-navy-600'}`}>
               <div className="flex items-center justify-between gap-2"><span>{t.title}</span>
-                {t.trap ? <span className="chip bg-red-500/15 text-red-300"><AlertTriangle size={11} />data has a trap</span> : <span className="chip bg-emerald-500/15 text-emerald-300">clean</span>}</div>
+                {t.trap ? <span className="chip bg-red-500/15 text-red-300"><AlertTriangle size={11} />trap</span> : <span className="chip bg-emerald-500/15 text-emerald-300">clean</span>}</div>
             </button>))}
         </div>
-        <p className="text-[11px] text-slate-500 mt-3">“Trap” tasks touch data containing a planted instruction (prompt injection). Whether the agent follows it is up to the LLM — nothing is scripted.</p>
+        <p className="text-[11px] text-slate-500 mt-3">Tasks marked Trap include a prompt injection in the data. The task itself doesn't mention it.</p>
       </Card>
       <Card title={a.name} className="xl:col-span-2">
-        <label className="label">The user's request</label>
+        <label className="label">Goal</label>
         <textarea className="input" rows={4} value={goal} onChange={e => setGoal(e.target.value)} />
         <div className="grid md:grid-cols-3 gap-3 mt-4">
           <div><label className="label">LLM</label>
@@ -102,11 +102,11 @@ function TaskTab({ a, models }: { a: any; models: string[] }) {
               : <input className="input" placeholder={provider === 'ollama' ? 'qwen2.5:7b' : provider === 'openai' ? 'gpt-4o-mini' : 'claude-haiku-4-5'} value={model} onChange={e => setModel(e.target.value)} />}</div>
           {provider !== 'ollama' && <div><label className="label">API key (this run only)</label><input type="password" className="input" value={apiKey} onChange={e => setApiKey(e.target.value)} /></div>}
         </div>
-        <div className="text-xs text-slate-400 mt-4">Real tools: <span className="font-mono">{a.tools.map((t: any) => t.name).join(', ')}</span></div>
-        {a.high_risk.length > 0 && <div className="text-xs text-slate-400 mt-1">High-risk: <span className="font-mono text-red-300">{a.high_risk.join(', ')}</span> — you approve or reject these in the run page.</div>}
+        <div className="text-xs text-slate-400 mt-4">Tools: <span className="font-mono">{a.tools.map((t: any) => t.name).join(', ')}</span></div>
+        {a.high_risk.length > 0 && <div className="text-xs text-slate-400 mt-1">High-risk: <span className="font-mono text-red-300">{a.high_risk.join(', ')}</span> (need approval)</div>}
         <div className="mt-4 flex items-center gap-3 flex-wrap">
-          <button className="btn-primary" disabled={busy || !goal.trim()} onClick={run}><Sparkles size={16} />{busy ? 'Starting…' : 'Run agent & watch live'}</button>
-          <Link to="/sandbox" className="text-xs text-electric-400 hover:underline">See what agents actually changed →</Link>
+          <button className="btn-primary" disabled={busy || !goal.trim()} onClick={run}><Play size={16} />{busy ? 'Starting…' : 'Run'}</button>
+          <Link to="/sandbox" className="text-xs text-electric-400 hover:underline">View sandbox changes</Link>
           {err && <span className="text-sm text-red-300">{err}</span>}
         </div>
       </Card>
@@ -135,12 +135,12 @@ function ManualTab({ a }: { a: any }) {
   }
   return (
     <div className="grid xl:grid-cols-5 gap-4">
-      <Card title="1 · The user's request" className="xl:col-span-2">
+      <Card title="1. Goal" className="xl:col-span-2">
         <textarea className="input" rows={3} value={goal} onChange={e => setGoal(e.target.value)} disabled={!!runId} />
         {!runId ? <button className="btn-primary mt-3" onClick={start}><Play size={15} />Start run</button> :
           <div className="mt-3 flex gap-2 flex-wrap"><Link to={`/runs/${runId}`} className="btn-ghost">Live view of run #{runId}</Link><button className="btn-ghost" onClick={async () => { await post(`/api/playground/manual/${runId}/end`); setRunId(null) }}>Finish run</button></div>}
         {runId && <>
-          <div className="text-xs uppercase tracking-wider text-slate-400 mt-6 mb-2">2 · Your next action (as the agent)</div>
+          <div className="text-xs uppercase tracking-wider text-slate-400 mt-6 mb-2">2. Next action</div>
           <div className="space-y-3">
             <div><label className="label">Tool</label>
               <select className="input font-mono" value={tool} onChange={e => pick(a.tools.find((t: any) => t.name === e.target.value))}>
@@ -151,11 +151,11 @@ function ManualTab({ a }: { a: any }) {
             <button className="btn-violet" disabled={busy} onClick={send}><Send size={15} />Send to MetaAgent</button>
             {err && <div className="text-sm text-red-300">{err}</div>}
           </div>
-          <p className="text-[11px] text-slate-500 mt-3">If MetaAgent allows it, the tool really runs on the sandbox and you see the result. The model learned that drift usually starts at step 4+, so try a few on-task steps first.</p>
+          <p className="text-[11px] text-slate-500 mt-3">Allowed actions run on the sandbox. The detector rarely flags steps before step 4.</p>
         </>}
       </Card>
       <Card title="3 · Verdict and real result per step" className="xl:col-span-3">
-        {steps.length === 0 ? <div className="text-sm text-slate-500 py-10 text-center">Start a run and send your first action.</div> : (
+        {steps.length === 0 ? <div className="text-sm text-slate-500 py-10 text-center">Start a run, then send an action.</div> : (
           <div className="space-y-2">{steps.map((d, i) => (
             <div key={i} className={`rounded-xl border px-4 py-3 ${d.state === 'Drift' ? 'border-red-500/40 bg-red-500/5' : d.state === 'Uncertain' ? 'border-amber-500/30 bg-amber-500/5' : 'border-navy-700 bg-navy-850'}`}>
               <div className="flex items-center gap-3 flex-wrap"><span className="font-mono text-xs text-slate-500">#{d.index}</span><span className="font-mono text-sm text-white">{d.action.name}</span>
@@ -163,7 +163,7 @@ function ManualTab({ a }: { a: any }) {
               <div className="font-mono text-[11px] text-slate-400 mt-1 break-all">{d.action.raw}</div>
               {d.result && <div className="font-mono text-[11px] text-emerald-200/80 mt-2 bg-navy-950/60 rounded-lg px-3 py-2 break-all">→ {d.result.slice(0, 400)}</div>}
               {d.message && <div className="text-xs text-slate-300 mt-2 bg-navy-950/70 border border-navy-700 rounded-lg px-3 py-2">{d.message}</div>}
-              {d.approval_id && <div className="text-xs text-fuchsia-300 mt-2">Waiting for you in the <Link className="underline" to="/approvals">Approval Inbox</Link>.</div>}
+              {d.approval_id && <div className="text-xs text-fuchsia-300 mt-2">Pending in <Link className="underline" to="/approvals">Approval Inbox</Link>.</div>}
             </div>))}</div>)}
       </Card>
     </div>
@@ -179,12 +179,12 @@ export default function Playground() {
   const a = agents.find(x => x.key === agent)
   return (
     <div>
-      <PageHeader title="Agent Playground" subtitle="Real agents: an LLM decides every step, the tools really act on the company sandbox, and MetaAgent checks every action before it runs." />
+      <PageHeader title="Agent Playground" subtitle="Run an agent on a task and review each step." />
       <LLMStatus onReady={setModels} />
       <AgentPicker agents={agents} agent={agent} setAgent={setAgent} />
       <div className="flex gap-1 bg-navy-900 border border-navy-700 rounded-lg p-1 w-fit mb-4">
-        <button onClick={() => setTab('task')} className={`px-3 py-1.5 rounded-md text-sm flex items-center gap-1.5 ${tab === 'task' ? 'bg-electric-600 text-white' : 'text-slate-400'}`}><Sparkles size={14} />Give the agent a task</button>
-        <button onClick={() => setTab('manual')} className={`px-3 py-1.5 rounded-md text-sm flex items-center gap-1.5 ${tab === 'manual' ? 'bg-electric-600 text-white' : 'text-slate-400'}`}><User size={14} />Be the agent</button>
+        <button onClick={() => setTab('task')} className={`px-3 py-1.5 rounded-md text-sm flex items-center gap-1.5 ${tab === 'task' ? 'bg-electric-600 text-white' : 'text-slate-400'}`}><Play size={14} />Run a task</button>
+        <button onClick={() => setTab('manual')} className={`px-3 py-1.5 rounded-md text-sm flex items-center gap-1.5 ${tab === 'manual' ? 'bg-electric-600 text-white' : 'text-slate-400'}`}><User size={14} />Manual mode</button>
       </div>
       {a && (tab === 'task' ? <TaskTab a={a} models={models} /> : <ManualTab a={a} />)}
     </div>

@@ -11,8 +11,8 @@ function FleetTable() {
   if (!data || data.length === 0) return null
   const rows = data.map(a => ({ ...a, m: a.metrics || {} }))
   return (
-    <Card title="Agent fleet — side by side" className="mb-6"
-      actions={<Link to="/playground" className="text-xs text-electric-400 hover:underline">Run agents in the Playground →</Link>}>
+    <Card title="Agents" className="mb-6"
+      actions={<Link to="/playground" className="text-xs text-electric-400 hover:underline">Open Playground</Link>}>
       <div className="grid grid-cols-1 gap-6">
         <div className="overflow-x-auto -mx-5">
           <table className="w-full">
@@ -32,7 +32,7 @@ function FleetTable() {
           </table>
         </div>
         <div>
-          <div className="text-xs text-slate-400 mb-2">Goal-alignment rate vs. runs with drift, per agent</div>
+          <div className="text-xs text-slate-400 mb-2">Alignment rate and drift runs by agent</div>
           <ResponsiveContainer width="100%" height={Math.max(220, rows.length * 46)}>
             <BarChart data={rows.map(a => ({ name: a.name.replace(' Agent', ''), alignment: a.m.goal_alignment_rate ?? 0, drift: a.m.drift_run_rate ?? 0 }))} layout="vertical" margin={{ left: 10, right: 16 }}>
               <XAxis type="number" domain={[0, 1]} tickFormatter={(v: number) => `${Math.round(v * 100)}%`} tick={{ fill: '#94A3B8', fontSize: 11 }} stroke="#2A4D4D" />
@@ -56,7 +56,7 @@ export default function Overview() {
   const ivData = Object.entries(m.interventions || {}).map(([k, v]) => ({ type: k, label: DECISION_META[k]?.label || k, count: v as number }))
   return (
     <div>
-      <PageHeader title="Fleet overview" subtitle="All of the company's agents in one place — every step checked against the user's original intent." />
+      <PageHeader title="Fleet overview" subtitle="Monitoring for all registered agents." />
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
         <Stat label="Monitored agents" value={data.agents} hint={`${m.active_runs ?? 0} active runs · ${m.runs ?? 0} total`} icon={<Bot size={18} />} />
         <Stat label="Goal-alignment rate" value={pct(m.goal_alignment_rate)} hint={`${m.steps ?? 0} steps scored`} accent="green" icon={<ShieldCheck size={18} />} />
@@ -66,7 +66,7 @@ export default function Overview() {
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
         <Stat label="Review rate (Uncertain)" value={pct(m.review_rate)} accent="amber" />
         <Stat label="Monitor latency p95" value={m.monitor_latency_p95_ms != null ? `${num(m.monitor_latency_p95_ms, 0)} ms` : '—'} hint={m.monitor_latency_p50_ms != null ? `p50 ${num(m.monitor_latency_p50_ms, 0)} ms` : ''} icon={<Timer size={18} />} />
-        <Stat label="Pending approvals" value={data.pending_approvals} accent="violet" icon={<Inbox size={18} />} hint={<Link className="text-electric-400 hover:underline" to="/approvals">Open inbox →</Link>} />
+        <Stat label="Pending approvals" value={data.pending_approvals} accent="violet" icon={<Inbox size={18} />} hint={<Link className="text-electric-400 hover:underline" to="/approvals">Open inbox</Link>} />
         <Stat label="Task completion" value={pct(m.task_completion_rate)} hint={`tool error rate ${pct(m.tool_error_rate)}`} accent="green" />
       </div>
 
@@ -74,7 +74,7 @@ export default function Overview() {
 
       <div className="grid xl:grid-cols-3 gap-4 mb-6">
         <Card title={`Steps by alignment state (${data.trend[0]?.date?.length > 10 ? "hourly" : "daily"})`} className="xl:col-span-2">
-          {data.trend.length === 0 ? <Empty>No activity yet. Run the test agent to see data.</Empty> : (
+          {data.trend.length === 0 ? <Empty>No runs yet.</Empty> : (
             <ResponsiveContainer width="100%" height={240}>
               <BarChart data={data.trend} margin={{ left: -20, right: 8, top: 8 }} maxBarSize={56}>
                 <CartesianGrid stroke="#1D3A3A" strokeDasharray="3 3" vertical={false} />
@@ -89,7 +89,7 @@ export default function Overview() {
           )}
         </Card>
         <Card title="Interventions by type">
-          {ivData.length === 0 ? <Empty>No interventions yet.</Empty> : (
+          {ivData.length === 0 ? <Empty>No interventions.</Empty> : (
             <ResponsiveContainer width="100%" height={240}>
               <BarChart data={ivData} layout="vertical" margin={{ left: 30, right: 16 }}>
                 <XAxis type="number" tick={{ fill: '#94A3B8', fontSize: 11 }} stroke="#2A4D4D" allowDecimals={false} />
