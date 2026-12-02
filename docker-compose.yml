@@ -1,0 +1,7 @@
+services:
+  metaagent:
+    build: .
+    ports: ["8000:8000"]
+    volumes: ["metaagent-state:/app/state"]
+volumes:
+  metaagent-state:

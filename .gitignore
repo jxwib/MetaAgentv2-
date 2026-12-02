@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.db
+node_modules/
+.metaagent_test_agent.json
+test_agent_report.json
+.pytest_cache/
+*.egg-info/
+frontend/tsconfig.tsbuildinfo
+# downloaded automatically from HuggingFace on first start (90 MB)
+models/encoder/
+sandbox/
+.metaagent_fleet.json
+.metaagent_agents.json

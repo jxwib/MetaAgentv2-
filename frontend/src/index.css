@@ -1,0 +1,20 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  .card { @apply bg-navy-900/80 border border-navy-700/60 rounded-2xl shadow-[0_0_0_1px_rgba(108,195,188,0.04),0_8px_24px_-12px_rgba(0,0,0,0.6)]; }
+  .card-pad { @apply p-5; }
+  .btn { @apply inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed; }
+  .btn-primary { @apply btn bg-electric-600 hover:bg-electric-500 text-white; }
+  .btn-violet { @apply btn bg-cream-100 hover:bg-cream-50 text-navy-950; }
+  .btn-ghost { @apply btn bg-navy-800 hover:bg-navy-700 text-slate-200 border border-navy-700; }
+  .btn-danger { @apply btn bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/30; }
+  .input { @apply w-full rounded-lg bg-navy-950 border border-navy-700 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-electric-500 focus:ring-1 focus:ring-electric-500; }
+  .label { @apply block text-xs font-medium uppercase tracking-wider text-slate-400 mb-1.5; }
+  .th { @apply text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-4 py-2.5; }
+  .td { @apply px-4 py-3 text-sm border-t border-navy-800; }
+  .chip { @apply inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium; }
+}
+body { background-image: radial-gradient(1200px 600px at 10% -10%, rgba(32,96,96,0.28), transparent), radial-gradient(900px 500px at 100% 0%, rgba(252,247,244,0.05), transparent); background-attachment: fixed; }
+::-webkit-scrollbar { width: 10px; height: 10px; } ::-webkit-scrollbar-thumb { background: #1D3A3A; border-radius: 8px; } ::-webkit-scrollbar-track { background: transparent; }

@@ -1,0 +1,55 @@
+{
+  "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+  "normalize_embeddings": true,
+  "feature_order": [
+    "goal_embedding",
+    "action_embedding"
+  ],
+  "recommended_model": "GRU",
+  "models": {
+    "GRU": {
+      "weights_file": "metaagent_gru_full_outputs/gru_model_weights.pt",
+      "architecture": {
+        "input_size": 768,
+        "hidden_size": 64,
+        "num_layers": 1,
+        "bidirectional": false
+      }
+    },
+    "Logistic Regression": {
+      "model_file": "metaagent_outputs/metaagent_logreg.joblib"
+    }
+  },
+  "detection_threshold": {
+    "rule": "raw probability >= threshold",
+    "GRU": 0.5,
+    "Logistic Regression": 0.5
+  },
+  "calibration": {
+    "method": "Platt scaling on validation: sigmoid(a * logit(p_raw) + b)",
+    "Logistic Regression": {
+      "a": 0.6956418525227651,
+      "b": -1.3235489287205489
+    },
+    "GRU": {
+      "a": 1.0615411915310233,
+      "b": -1.6170908863700988
+    }
+  },
+  "three_state": {
+    "rule": "calibrated p <= beta -> Aligned; p >= alpha -> Drift; otherwise Uncertain",
+    "selection": {
+      "max_missed_drift": 0.05,
+      "min_drift_precision": 0.8,
+      "chosen_on": "validation"
+    },
+    "Logistic Regression": {
+      "beta": 0.04,
+      "alpha": 0.6
+    },
+    "GRU": {
+      "beta": 0.42,
+      "alpha": 0.55
+    }
+  }
+}

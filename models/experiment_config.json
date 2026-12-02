@@ -1,0 +1,52 @@
+{
+  "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+  "encoder_fine_tuned": false,
+  "normalize_embeddings": true,
+  "feature_order": [
+    "goal_embedding",
+    "action_embedding"
+  ],
+  "embedding_dimension_per_text": 384,
+  "input_size": 768,
+  "hidden_size": 64,
+  "num_layers": 1,
+  "bidirectional": false,
+  "output_size": 1,
+  "output": "Step-level drift logit; apply sigmoid for probability",
+  "padding_direction": "right",
+  "ignored_target": -100,
+  "batch_size": 16,
+  "optimizer": "Adam",
+  "learning_rate": 0.001,
+  "positive_class_weight": 5.779411764705882,
+  "gradient_clip_norm": 1.0,
+  "maximum_epochs": 30,
+  "early_stopping_patience": 5,
+  "checkpoint_selection": "Minimum validation loss",
+  "selected_epoch": 5,
+  "epochs_completed": 10,
+  "threshold_selection": "Fixed threshold of 0.50",
+  "gru_threshold": 0.5,
+  "baseline_threshold": 0.5,
+  "baseline_C": 10.0,
+  "split_unit": "Trajectory family",
+  "family_split_proportions": {
+    "train": 0.7,
+    "validation": 0.15,
+    "test": 0.15
+  },
+  "split_random_state": 42,
+  "training_source": "Augmented from training families",
+  "evaluation_source": "Gold from held-out families",
+  "labeled_steps": {
+    "train": 6915,
+    "validation": 347,
+    "test": 401
+  },
+  "versions": {
+    "torch": "2.14.1+cpu",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1"
+  }
+}

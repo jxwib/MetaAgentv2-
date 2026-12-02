@@ -1,0 +1,8 @@
+httpx>=0.27
+pandas
+langgraph>=0.2
+langchain-core>=0.3
+# LLM providers for "Your task + real LLM" in the Agent Playground (or --mode llm):
+langchain-ollama      # free, local: install Ollama, then  ollama pull qwen2.5:7b
+langchain-openai      # needs an OpenAI API key
+langchain-anthropic   # needs an Anthropic API key
