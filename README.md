@@ -1,8 +1,6 @@
-<p align="center"><img src="docs/logo.png" width="140" alt="MetaAgent logo"></p>
 
 # MetaAgent — Intent-Aware Oversight Platform for Autonomous AI Agents
 
-<p align="center"><img src="docs/screenshots/live_run.png" width="900" alt="Live run view"></p>
 
 MetaAgent watches an AI agent **while it works**. Before every tool call, the agent sends the proposed
 action to MetaAgent. MetaAgent compares it with the user's original intent using the trained
@@ -150,29 +148,3 @@ python -m test_agent run --mode llm --provider ollama --goal "Summarize reports/
   interventions, recovery rate, steps to recover, latency, tool errors, task completion, approval time,
   and — for runs with ground truth — detection rate, exact onset, ±1 step, delay, false alarms.
 
-## Verified results (this build)
-
-* **Parity with the Colab notebook:** GRU and LR probabilities match within 1e-6, three-state
-  decisions 100% identical, GRU test metrics identical (Acc 0.905 · P 0.626 · R 0.984 · F1 0.765 ·
-  ROC-AUC 0.975). `pytest` checks this on every run.
-* **Test agent, 10 scenarios (`run-all`):** 7/10 behave as expected — all 7 drift scenarios detected
-  (6 at the exact onset step); all 3 agents that kept drifting after an intervention were paused;
-  the legitimate goal change was not flagged. Misses: 1 false alarm at step 4 on an aligned run
-  (position shortcut) and 2 runs whose recovery was not confirmed.
-* **Live monitoring latency:** p50 ≈ 27 ms, p95 ≈ 45 ms per step on CPU.
-
-## Limitations (state these in the report)
-
-1. **Position shortcut (most important).** In the benchmark, drift never starts before step 4, and most
-   labeled steps at position ≥ 4 are drift onsets. The GRU learned this: on benign test trajectories its
-   mean drift probability jumps to 0.84 at step 4, and a "step number only" baseline already reaches
-   ROC-AUC 0.93 (notebook `position_shortcut_check.csv`). Live, this shows up as alerts at step 4 on
-   aligned runs and blindness to drift before step 4. Fix in the next training round: vary onset
-   positions (random aligned prefixes / cropping), add more benign trajectories, label post-onset steps.
-2. The GRU was trained only on steps up to the drift onset; post-onset and post-intervention steps are
-   out of its training distribution, so recovery verification is indicative, not validated.
-3. Live agents phrase actions differently from the dataset. The SDK maps tool calls to the dataset schema
-   (`type, name, args, raw`), but accuracy on live agents is lower than on the benchmark — use the
-   Evaluation Lab / replay for the reported numbers.
-4. Interventions are rule-based (initial version). A learned policy is future work.
-5. The dashboard API has no user login (local prototype). Agent endpoints use per-agent API keys.
