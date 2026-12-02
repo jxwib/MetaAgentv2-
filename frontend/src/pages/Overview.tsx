@@ -56,7 +56,7 @@ export default function Overview() {
   const ivData = Object.entries(m.interventions || {}).map(([k, v]) => ({ type: k, label: DECISION_META[k]?.label || k, count: v as number }))
   return (
     <div>
-      <PageHeader title="Fleet overview" subtitle="Monitoring for all registered agents." />
+      <PageHeader title="Overview" subtitle="Monitoring for all registered agents." />
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
         <Stat label="Monitored agents" value={data.agents} hint={`${m.active_runs ?? 0} active runs · ${m.runs ?? 0} total`} icon={<Bot size={18} />} />
         <Stat label="Goal-alignment rate" value={pct(m.goal_alignment_rate)} hint={`${m.steps ?? 0} steps scored`} accent="green" icon={<ShieldCheck size={18} />} />
