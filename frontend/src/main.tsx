@@ -8,7 +8,6 @@ import Agents from './pages/Agents'
 import AgentDetail from './pages/AgentDetail'
 import RunView from './pages/RunView'
 import Approvals from './pages/Approvals'
-import Evaluation from './pages/Evaluation'
 import Settings from './pages/Settings'
 import { Runs, Audit } from './pages/Misc'
 import Playground from './pages/Playground'
@@ -27,7 +26,6 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           <Route path="/runs" element={<Runs />} />
           <Route path="/runs/:id" element={<RunView />} />
           <Route path="/approvals" element={<Approvals />} />
-          <Route path="/evaluation" element={<Evaluation />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/audit" element={<Audit />} />
         </Route>
