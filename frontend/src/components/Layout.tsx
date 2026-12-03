@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import { LayoutDashboard, Gamepad2, Building2, Bot, Activity, Inbox, FlaskConical, Settings, ScrollText, Radio } from 'lucide-react'
+import { LayoutDashboard, Gamepad2, Building2, Bot, Activity, Inbox, Settings, ScrollText, Radio } from 'lucide-react'
 import { useResource, useSocketStatus } from '../api'
 
 const nav = [
@@ -9,7 +9,6 @@ const nav = [
   { to: '/agents', label: 'Agents', icon: Bot },
   { to: '/runs', label: 'Runs', icon: Activity },
   { to: '/approvals', label: 'Approval Inbox', icon: Inbox, badge: true },
-  { to: '/evaluation', label: 'Evaluation Lab', icon: FlaskConical },
   { to: '/settings', label: 'Settings', icon: Settings },
   { to: '/audit', label: 'Audit Log', icon: ScrollText },
 ]
