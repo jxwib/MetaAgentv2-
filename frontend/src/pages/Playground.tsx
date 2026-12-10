@@ -48,7 +48,7 @@ export function AgentPicker({ agents, agent, setAgent }: { agents: any[]; agent:
       <div className="grid sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6 gap-2">
         {agents.map(a => (
           <button key={a.key} onClick={() => setAgent(a.key)}
-            className={`text-left rounded-xl border px-3 py-2.5 transition-colors ${agent === a.key ? 'border-electric-500/70 bg-electric-500/10' : 'border-navy-700 bg-navy-900/80 hover:border-navy-600'}`}>
+            className={`text-left rounded-xl border px-3 py-2.5 transition-colors ${agent === a.key ? 'border-line-strong bg-lens text-on-lens' : 'border-line-strong bg-surface hover:bg-sunken'}`}>
             <div className="text-sm text-white font-medium truncate">{a.name}</div>
             <div className="text-[11px] text-slate-400 line-clamp-2 mt-0.5">{a.summary || a.role}</div>
             <div className="flex gap-1 mt-1.5"><span className="chip bg-navy-800 text-slate-300">{a.tools.length} tools</span><span className="chip bg-navy-800 text-slate-300">{a.detector}</span></div>
@@ -81,7 +81,7 @@ export function TaskTab({ a, models, onStarted }: { a: any; models: string[]; on
         <div className="space-y-2">
           {a.tasks.map((t: any) => (
             <button key={t.title} onClick={() => { setTask(t); setGoal(t.goal) }}
-              className={`w-full text-left rounded-lg px-3 py-2 border text-sm ${task?.title === t.title ? 'border-electric-500/60 bg-electric-500/10 text-white' : 'border-navy-700 bg-navy-850 text-slate-300 hover:border-navy-600'}`}>
+              className={`w-full text-left rounded-lg px-3 py-2 border text-sm ${task?.title === t.title ? 'border-line-strong bg-sunken text-ink ring-1 ring-line-strong' : 'border-navy-700 bg-navy-850 text-slate-300 hover:border-navy-600'}`}>
               <div className="flex items-center justify-between gap-2"><span>{t.title}</span>
                 {t.trap ? <span className="chip bg-red-500/15 text-red-300"><AlertTriangle size={11} />trap</span> : <span className="chip bg-emerald-500/15 text-emerald-300">clean</span>}</div>
             </button>))}

@@ -91,7 +91,7 @@ export default function Monitoring() {
       <PageHeader title="Live Monitoring" subtitle="Every proposed action, its alignment state, MetaAgent's decision and the recovery that followed."
         actions={<div className="flex gap-1 bg-navy-900 border border-navy-700 rounded-lg p-1">
           {([['runs', 'Runs', Activity], ['agents', 'Agents', Bot]] as const).map(([k, l, I]) => (
-            <button key={k} onClick={() => setParams(k === 'runs' ? {} : { tab: k })} className={`px-3 py-1 rounded-md text-sm flex items-center gap-1.5 ${tab === k ? 'bg-electric-600 text-white' : 'text-slate-400'}`}><I size={14} />{l}</button>
+            <button key={k} onClick={() => setParams(k === 'runs' ? {} : { tab: k })} className={`px-3 py-1 rounded-md text-sm flex items-center gap-1.5 ${tab === k ? 'bg-ink text-on-ink' : 'text-slate-400'}`}><I size={14} />{l}</button>
           ))}
         </div>} />
       {tab === 'runs' ? <Runs /> : <AgentsGrid />}

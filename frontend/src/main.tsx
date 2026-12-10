@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client'
 import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-dom'
 import './index.css'
 import Layout from './components/Layout'
+import Home from './pages/Home'
 import Overview from './pages/Overview'
 import Monitoring from './pages/Monitoring'
 import AgentDetail from './pages/AgentDetail'
@@ -21,8 +22,10 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <BrowserRouter>
       <Routes>
+        {/* public entry point; the oversight system itself lives under /dashboard and the sections below */}
+        <Route path="/" element={<Home />} />
         <Route element={<Layout />}>
-          <Route path="/" element={<Overview />} />
+          <Route path="/dashboard" element={<Overview />} />
           <Route path="/monitoring" element={<Monitoring />} />
           <Route path="/monitoring/agents/:id" element={<AgentDetail />} />
           <Route path="/monitoring/:runId" element={<Monitoring />} />

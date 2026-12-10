@@ -66,7 +66,7 @@ function HistoryTab() {
           <option value="">All interventions</option>
           {Object.entries(DECISION_META).filter(([k]) => k !== 'continue').map(([k, m]) => <option key={k} value={k}>{m.label}</option>)}
         </select>
-        <label className="flex items-center gap-2 text-sm text-slate-300 cursor-pointer"><input type="checkbox" className="accent-[#2F8F8A]" checked={shadow} onChange={e => setShadow(e.target.checked)} />Include shadow-mode recommendations</label>
+        <label className="flex items-center gap-2 text-sm text-slate-300 cursor-pointer"><input type="checkbox" checked={shadow} onChange={e => setShadow(e.target.checked)} />Include shadow-mode recommendations</label>
         <span className="flex-1" /><span className="text-xs text-slate-500">{rows.length} intervention(s)</span>
       </div>
       {rows.length === 0 ? <Empty>No interventions yet.</Empty> : (
@@ -122,8 +122,8 @@ export default function Interventions() {
       <PageHeader title="Interventions" subtitle="What MetaAgent blocked or challenged, what is waiting for a human, and whether the agent recovered."
         actions={<div className="flex gap-1 bg-navy-900 border border-navy-700 rounded-lg p-1">
           {tabs.map(([k, l, I]) => (
-            <button key={k} onClick={() => setParams(k === 'attention' ? {} : { tab: k })} className={`px-3 py-1 rounded-md text-sm flex items-center gap-1.5 ${tab === k ? 'bg-electric-600 text-white' : 'text-slate-400'}`}>
-              <I size={14} />{l}{k === 'attention' && pending && pending.length > 0 && <span className="rounded-full bg-fuchsia-500 text-white text-[10px] font-semibold px-1.5">{pending.length}</span>}
+            <button key={k} onClick={() => setParams(k === 'attention' ? {} : { tab: k })} className={`px-3 py-1 rounded-md text-sm flex items-center gap-1.5 ${tab === k ? 'bg-ink text-on-ink' : 'text-slate-400'}`}>
+              <I size={14} />{l}{k === 'attention' && pending && pending.length > 0 && <span className="rounded-full bg-ink text-on-ink text-[10px] font-semibold px-1.5">{pending.length}</span>}
             </button>
           ))}
         </div>} />

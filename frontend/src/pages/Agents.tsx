@@ -43,7 +43,7 @@ function NewAgent({ onClose, onCreated }: { onClose: () => void; onCreated: () =
     } catch (e: any) { setErr(e.message) }
   }
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 grid place-items-center p-6" onClick={onClose}>
+    <div className="fixed inset-0 bg-ink/40 z-50 grid place-items-center p-6" onClick={onClose}>
       <div className="card w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between px-6 pt-5">
           <h2 className="text-lg font-semibold text-white">{created ? 'Agent registered' : 'Register an agent'}</h2>

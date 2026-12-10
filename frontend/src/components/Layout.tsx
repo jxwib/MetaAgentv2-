@@ -1,51 +1,57 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import { LayoutDashboard, Activity, Building2, ShieldAlert, Settings, Radio } from 'lucide-react'
+import { Settings } from 'lucide-react'
 import { useResource, useSocketStatus } from '../api'
 
+// Navigation is a numbered index, not generic icons (design system § Iconography).
 const nav = [
-  { to: '/', label: 'Overview', icon: LayoutDashboard, end: true },
-  { to: '/monitoring', label: 'Live Monitoring', icon: Activity },
-  { to: '/sandbox', label: 'Company Sandbox', icon: Building2 },
-  { to: '/interventions', label: 'Interventions', icon: ShieldAlert, badge: true },
+  { to: '/dashboard', label: 'Overview', end: true },
+  { to: '/monitoring', label: 'Live Monitoring' },
+  { to: '/sandbox', label: 'Company Sandbox' },
+  { to: '/interventions', label: 'Interventions', badge: true },
 ]
+
+export function Logo({ size = 36 }: { size?: number }) {
+  return <img src="/logo.png" alt="" width={size} height={size} className="block object-contain" style={{ width: size, height: size }} />
+}
 
 export default function Layout() {
   const live = useSocketStatus()
   const { data: approvals } = useResource<any[]>('/api/approvals?status=pending', ev => ev.type?.startsWith('approval'))
   return (
     <div className="flex min-h-screen">
-      <aside className="w-60 shrink-0 border-r border-navy-800 bg-navy-950/80 backdrop-blur flex flex-col sticky top-0 h-screen">
-        <div className="px-5 py-5 flex items-center gap-3">
-          <div className="h-11 w-11 rounded-xl bg-cream-50 grid place-items-center overflow-hidden ring-1 ring-electric-500/40 shadow-lg shadow-black/30">
-            <img src="/logo.png" alt="MetaAgent" className="h-10 w-10 object-contain" />
-          </div>
+      <aside className="w-60 shrink-0 border-r border-line-strong bg-paper flex flex-col sticky top-0 h-screen">
+        <NavLink to="/" className="px-5 py-5 flex items-center gap-3 border-b border-line-strong" title="MetaAgent home">
+          <Logo size={40} />
           <div>
-            <div className="font-semibold text-white leading-tight">MetaAgent</div>
-            <div className="text-[11px] text-slate-400">Agent oversight</div>
+            <div className="font-semibold text-ink leading-tight tracking-[-0.02em] text-[15px]">MetaAgent</div>
+            <div className="ma-label text-[10px] mt-0.5">Agent oversight</div>
           </div>
-        </div>
-        <nav className="px-3 space-y-1 flex-1">
-          {nav.map(n => (
+        </NavLink>
+        <div className="ma-label px-6 pt-5 pb-2">Index</div>
+        <nav className="px-3 space-y-0.5 flex-1">
+          {nav.map((n, i) => (
             <NavLink key={n.to} to={n.to} end={n.end}
-              className={({ isActive }) => `flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${isActive ? 'bg-electric-500/15 text-white border border-electric-500/30' : 'text-slate-400 hover:text-slate-100 hover:bg-navy-800 border border-transparent'}`}>
-              <n.icon size={17} />
-              <span className="flex-1">{n.label}</span>
-              {n.badge && approvals && approvals.length > 0 && (
-                <span className="rounded-full bg-fuchsia-500 text-white text-[10px] font-semibold px-1.5 py-0.5">{approvals.length}</span>
-              )}
+              className={({ isActive }) => `group flex items-center gap-2.5 rounded-full px-3 py-[7px] font-mono text-xs tracking-[0.04em] transition-colors ${isActive ? 'bg-ink text-on-ink' : 'text-ink hover:bg-sunken'}`}>
+              {({ isActive }) => (<>
+                <span className={`w-[18px] text-[10px] ${isActive ? 'opacity-60' : 'text-ink-muted'}`}>{String(i + 1).padStart(2, '0')}</span>
+                <span className="flex-1">{n.label}</span>
+                {n.badge && approvals && approvals.length > 0 && (
+                  <span className={`rounded-full px-1.5 text-[11px] ${isActive ? 'bg-on-ink text-ink' : 'bg-ink text-on-ink'}`}>{approvals.length}</span>
+                )}
+              </>)}
             </NavLink>
           ))}
         </nav>
-        <div className="px-4 py-3 border-t border-navy-800 flex items-center gap-2">
-          <Radio size={14} className={live ? 'text-emerald-400' : 'text-red-400'} />
-          <span className="text-xs text-slate-400 flex-1">{live ? 'Live' : 'Reconnecting…'}</span>
+        <div className="px-4 py-3 border-t border-line-strong flex items-center gap-2">
+          <span className={`h-2 w-2 rounded-full ${live ? 'bg-aligned' : 'border-[1.5px] border-uncertain-ink'}`} />
+          <span className="ma-label flex-1">{live ? 'Live' : 'Reconnecting…'}</span>
           <NavLink to="/settings" title="Settings" aria-label="Settings"
-            className={({ isActive }) => `rounded-lg p-1.5 transition-colors ${isActive ? 'bg-electric-500/15 text-white' : 'text-slate-400 hover:text-white hover:bg-navy-800'}`}>
-            <Settings size={16} />
+            className={({ isActive }) => `rounded-full p-1.5 border transition-colors ${isActive ? 'bg-ink text-on-ink border-ink' : 'text-ink border-transparent hover:border-line-strong'}`}>
+            <Settings size={16} strokeWidth={1.5} />
           </NavLink>
         </div>
       </aside>
-      <main className="flex-1 min-w-0 px-8 py-7">
+      <main className="flex-1 min-w-0 px-8 py-8">
         <Outlet />
       </main>
     </div>

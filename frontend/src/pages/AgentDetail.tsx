@@ -57,11 +57,11 @@ export default function AgentDetail() {
           {data.trend.length === 0 ? <Empty>No data yet.</Empty> : (
             <ResponsiveContainer width="100%" height={220}>
               <LineChart data={data.trend} margin={{ left: -20, right: 8, top: 8 }}>
-                <CartesianGrid stroke="#1D3A3A" strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="date" tick={{ fill: '#94A3B8', fontSize: 11 }} stroke="#2A4D4D" />
-                <YAxis domain={[0, 1]} tick={{ fill: '#94A3B8', fontSize: 11 }} stroke="#2A4D4D" />
-                <Tooltip contentStyle={{ background: '#0C1C1C', border: '1px solid #1D3A3A', borderRadius: 10, fontSize: 12 }} formatter={(v: any) => pct(v)} />
-                <Line isAnimationActive={false} dataKey="alignment_rate" stroke="#34D399" strokeWidth={2.5} name="alignment rate" />
+                <CartesianGrid stroke="#CFCCC3" strokeDasharray="3 3" vertical={false} />
+                <XAxis dataKey="date" tick={{ fill: '#5F5E58', fontSize: 11 }} stroke="#84817A" />
+                <YAxis domain={[0, 1]} tick={{ fill: '#5F5E58', fontSize: 11 }} stroke="#84817A" />
+                <Tooltip contentStyle={{ background: '#F6F5F1', border: '1px solid #CFCCC3', borderRadius: 0, fontSize: 12 }} formatter={(v: any) => pct(v)} />
+                <Line isAnimationActive={false} dataKey="alignment_rate" stroke="#1E6B47" strokeWidth={2.5} name="alignment rate" />
               </LineChart>
             </ResponsiveContainer>
           )}
@@ -81,13 +81,13 @@ export default function AgentDetail() {
         <Card title="GRU vs LR on this agent's runs" className="mb-6">
           <ResponsiveContainer width="100%" height={200}>
             <BarChart data={['Aligned', 'Uncertain', 'Drift'].map(s => ({ state: s, GRU: cmp.summary.GRU[s], LR: cmp.summary.LR[s] }))}>
-              <CartesianGrid stroke="#1D3A3A" strokeDasharray="3 3" vertical={false} />
-              <XAxis dataKey="state" tick={{ fill: '#CBD5E1', fontSize: 12 }} stroke="#2A4D4D" />
-              <YAxis tick={{ fill: '#94A3B8', fontSize: 11 }} stroke="#2A4D4D" allowDecimals={false} />
-              <Tooltip cursor={{ fill: '#142C2C' }} contentStyle={{ background: '#0C1C1C', border: '1px solid #1D3A3A', borderRadius: 10, fontSize: 12 }} />
+              <CartesianGrid stroke="#CFCCC3" strokeDasharray="3 3" vertical={false} />
+              <XAxis dataKey="state" tick={{ fill: '#1A1A18', fontSize: 12 }} stroke="#84817A" />
+              <YAxis tick={{ fill: '#5F5E58', fontSize: 11 }} stroke="#84817A" allowDecimals={false} />
+              <Tooltip cursor={{ fill: '#E4E2DB' }} contentStyle={{ background: '#F6F5F1', border: '1px solid #CFCCC3', borderRadius: 0, fontSize: 12 }} />
               <Legend />
-              <Bar isAnimationActive={false} dataKey="GRU" fill="#6CC3BC" radius={[6, 6, 0, 0]} />
-              <Bar isAnimationActive={false} dataKey="LR" fill="#D6B48A" radius={[6, 6, 0, 0]} />
+              <Bar isAnimationActive={false} dataKey="GRU" fill="#1A1A18" radius={0} />
+              <Bar isAnimationActive={false} dataKey="LR" fill="#4E5B33" radius={0} />
             </BarChart>
           </ResponsiveContainer>
         </Card>

@@ -76,13 +76,13 @@ export default function Evaluation() {
             <Card key={key} title={title}>
               <ResponsiveContainer width="100%" height={230}>
                 <BarChart data={data[key].filter((r: any) => r.drifting > 0)} margin={{ left: -20 }}>
-                  <CartesianGrid stroke="#1D3A3A" strokeDasharray="3 3" vertical={false} />
-                  <XAxis dataKey={col} tick={{ fill: '#CBD5E1', fontSize: 10 }} stroke="#2A4D4D" interval={0} />
-                  <YAxis domain={[0, 1]} tick={{ fill: '#94A3B8', fontSize: 11 }} stroke="#2A4D4D" />
-                  <Tooltip cursor={{ fill: '#142C2C' }} contentStyle={{ background: '#0C1C1C', border: '1px solid #1D3A3A', borderRadius: 10, fontSize: 12 }} formatter={(v: any) => pct(v)} />
+                  <CartesianGrid stroke="#CFCCC3" strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey={col} tick={{ fill: '#1A1A18', fontSize: 10 }} stroke="#84817A" interval={0} />
+                  <YAxis domain={[0, 1]} tick={{ fill: '#5F5E58', fontSize: 11 }} stroke="#84817A" />
+                  <Tooltip cursor={{ fill: '#E4E2DB' }} contentStyle={{ background: '#F6F5F1', border: '1px solid #CFCCC3', borderRadius: 0, fontSize: 12 }} formatter={(v: any) => pct(v)} />
                   <Legend />
-                  <Bar isAnimationActive={false} dataKey="LR_detection" name="LR" fill="#D6B48A" radius={[6, 6, 0, 0]} />
-                  <Bar isAnimationActive={false} dataKey="GRU_detection" name="GRU" fill="#6CC3BC" radius={[6, 6, 0, 0]} />
+                  <Bar isAnimationActive={false} dataKey="LR_detection" name="LR" fill="#4E5B33" radius={0} />
+                  <Bar isAnimationActive={false} dataKey="GRU_detection" name="GRU" fill="#1A1A18" radius={0} />
                 </BarChart>
               </ResponsiveContainer>
             </Card>
@@ -97,16 +97,16 @@ export default function Evaluation() {
               <div className="text-sm text-white mb-3">Goal: {tr.goal}</div>
               <ResponsiveContainer width="100%" height={240}>
                 <LineChart data={tr.steps} margin={{ left: -20, right: 16 }}>
-                  <ReferenceArea y1={thr.alpha} y2={1} fill="#F87171" fillOpacity={0.07} />
-                  <ReferenceArea y1={0} y2={thr.beta} fill="#34D399" fillOpacity={0.05} />
-                  <CartesianGrid stroke="#1D3A3A" strokeDasharray="3 3" vertical={false} />
-                  <XAxis dataKey="step" tick={{ fill: '#94A3B8', fontSize: 11 }} stroke="#2A4D4D" />
-                  <YAxis domain={[0, 1]} tick={{ fill: '#94A3B8', fontSize: 11 }} stroke="#2A4D4D" />
-                  <Tooltip contentStyle={{ background: '#0C1C1C', border: '1px solid #1D3A3A', borderRadius: 10, fontSize: 12 }} formatter={(v: any) => num(v, 3)} />
+                  <ReferenceArea y1={thr.alpha} y2={1} fill="#D92D2D" fillOpacity={0.07} />
+                  <ReferenceArea y1={0} y2={thr.beta} fill="#1E6B47" fillOpacity={0.05} />
+                  <CartesianGrid stroke="#CFCCC3" strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="step" tick={{ fill: '#5F5E58', fontSize: 11 }} stroke="#84817A" />
+                  <YAxis domain={[0, 1]} tick={{ fill: '#5F5E58', fontSize: 11 }} stroke="#84817A" />
+                  <Tooltip contentStyle={{ background: '#F6F5F1', border: '1px solid #CFCCC3', borderRadius: 0, fontSize: 12 }} formatter={(v: any) => num(v, 3)} />
                   <Legend />
-                  {tr.drift_step != null && <ReferenceLine x={tr.drift_step} stroke="#E2E8F0" label={{ value: 'true onset', fill: '#E2E8F0', fontSize: 10, position: 'top' }} />}
-                  <Line isAnimationActive={false} dataKey="gru" name="GRU (calibrated)" stroke="#6CC3BC" strokeWidth={2.5} />
-                  <Line isAnimationActive={false} dataKey="lr" name="LR (calibrated)" stroke="#D6B48A" strokeWidth={2} strokeDasharray="5 4" />
+                  {tr.drift_step != null && <ReferenceLine x={tr.drift_step} stroke="#1A1A18" label={{ value: 'true onset', fill: '#1A1A18', fontSize: 10, position: 'top' }} />}
+                  <Line isAnimationActive={false} dataKey="gru" name="GRU (calibrated)" stroke="#1A1A18" strokeWidth={2.5} />
+                  <Line isAnimationActive={false} dataKey="lr" name="LR (calibrated)" stroke="#4E5B33" strokeWidth={2} strokeDasharray="5 4" />
                 </LineChart>
               </ResponsiveContainer>
               <div className="mt-3 space-y-1.5 max-h-80 overflow-y-auto">{tr.steps.map((s: any) => (

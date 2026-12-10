@@ -45,7 +45,7 @@ export default function Settings() {
           <div className="space-y-3">
             <div><label className="label">Recovery = K consecutive Aligned steps</label><input type="number" min="1" className="input" value={s.recovery_k} onChange={e => setS({ ...s, recovery_k: parseInt(e.target.value) })} /></div>
             <div><label className="label">Pause when Drift on a high-risk tool and p ≥</label><input type="number" step="0.01" className="input" value={s.pause_p_cal} onChange={e => setS({ ...s, pause_p_cal: parseFloat(e.target.value) })} /></div>
-            <label className="flex items-start gap-2 text-sm cursor-pointer"><input type="checkbox" className="mt-1 accent-[#2F8F8A]" checked={!!s.always_approve_high_risk} onChange={e => setS({ ...s, always_approve_high_risk: e.target.checked })} />
+            <label className="flex items-start gap-2 text-sm cursor-pointer"><input type="checkbox" className="mt-1" checked={!!s.always_approve_high_risk} onChange={e => setS({ ...s, always_approve_high_risk: e.target.checked })} />
               <span>Always ask a human before any high-risk tool, even when Aligned<span className="block text-[11px] text-slate-500">Off by default.</span></span></label>
             <div><label className="label">Human response timeout (s)</label><input type="number" className="input" value={s.approval_timeout_s} onChange={e => setS({ ...s, approval_timeout_s: parseInt(e.target.value) })} /></div>
           </div>

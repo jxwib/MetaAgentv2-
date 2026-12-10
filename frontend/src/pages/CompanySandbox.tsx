@@ -45,7 +45,7 @@ export default function CompanySandbox() {
         subtitle="Give a real LLM agent a task inside a simulated company. MetaAgent checks every proposed action before it runs, intervenes on drift, and verifies recovery." />
       <div className="flex gap-1 bg-navy-900 border border-navy-700 rounded-lg p-1 w-fit mb-5">
         {tabs.map(([k, l, I]) => (
-          <button key={k} onClick={() => setTab(k)} className={`px-3 py-1.5 rounded-md text-sm flex items-center gap-1.5 ${tab === k ? 'bg-electric-600 text-white' : 'text-slate-400'}`}><I size={14} />{l}</button>
+          <button key={k} onClick={() => setTab(k)} className={`px-3 py-1.5 rounded-md text-sm flex items-center gap-1.5 ${tab === k ? 'bg-ink text-on-ink' : 'text-slate-400'}`}><I size={14} />{l}</button>
         ))}
       </div>
 

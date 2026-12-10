@@ -2,19 +2,76 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer components {
-  .card { @apply bg-navy-900/80 border border-navy-700/60 rounded-2xl shadow-[0_0_0_1px_rgba(108,195,188,0.04),0_8px_24px_-12px_rgba(0,0,0,0.6)]; }
-  .card-pad { @apply p-5; }
-  .btn { @apply inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed; }
-  .btn-primary { @apply btn bg-electric-600 hover:bg-electric-500 text-white; }
-  .btn-violet { @apply btn bg-cream-100 hover:bg-cream-50 text-navy-950; }
-  .btn-ghost { @apply btn bg-navy-800 hover:bg-navy-700 text-slate-200 border border-navy-700; }
-  .btn-danger { @apply btn bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/30; }
-  .input { @apply w-full rounded-lg bg-navy-950 border border-navy-700 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-electric-500 focus:ring-1 focus:ring-electric-500; }
-  .label { @apply block text-xs font-medium uppercase tracking-wider text-slate-400 mb-1.5; }
-  .th { @apply text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-4 py-2.5; }
-  .td { @apply px-4 py-3 text-sm border-t border-navy-800; }
-  .chip { @apply inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium; }
+/* MetaAgent design system — editorial archive. Token values (RGB channels) from the design
+   system's tokens.json, light theme: greige paper, ink hairlines, three state signals, lens green. */
+:root {
+  --paper: 238 236 230;          /* #EEECE6 app background */
+  --surface: 246 245 241;        /* #F6F5F1 framed sheets */
+  --surface-sunken: 228 226 219; /* #E4E2DB table heads, wells, hover */
+  --ink: 26 26 24;               /* #1A1A18 text, frames, primary pills */
+  --ink-muted: 95 94 88;         /* #5F5E58 secondary text, any size */
+  --ink-subtle: 119 118 112;     /* #777670 24px+ or non-text marks only */
+  --on-ink: 246 245 241;         /* text on ink fills */
+  --line: 207 204 195;           /* #CFCCC3 quiet dividers */
+  --line-strong: 26 26 24;       /* the 1px ink hairline */
+  --line-control: 132 129 122;   /* #84817A input borders (3:1) */
+  --drift: 217 45 45;            /* #D92D2D the only red */
+  --drift-ink: 180 35 35;        /* #B42323 drift text */
+  --drift-tint: 251 234 234;
+  --uncertain: 227 162 26;       /* #E3A21A fills, never text */
+  --uncertain-ink: 122 78 0;     /* #7A4E00 uncertain text */
+  --uncertain-tint: 251 241 220;
+  --aligned: 30 107 71;          /* #1E6B47 text-safe */
+  --aligned-tint: 230 240 234;
+  --lens: 228 233 204;           /* #E4E9CC brand green: agent identity */
+  --lens-shade: 194 200 168;
+  --lens-ink: 78 91 51;          /* #4E5B33 brand links on paper */
+  --on-lens: 17 17 17;
 }
-body { background-image: radial-gradient(1200px 600px at 10% -10%, rgba(32,96,96,0.28), transparent), radial-gradient(900px 500px at 100% 0%, rgba(252,247,244,0.05), transparent); background-attachment: fixed; }
-::-webkit-scrollbar { width: 10px; height: 10px; } ::-webkit-scrollbar-thumb { background: #1D3A3A; border-radius: 8px; } ::-webkit-scrollbar-track { background: transparent; }
+
+@layer base {
+  body { @apply bg-paper text-ink font-sans text-sm antialiased; }
+  h1, h2, h3 { font-weight: 400; }
+  :focus-visible { outline: 2px solid rgb(var(--ink)); outline-offset: 2px; }
+  input[type="checkbox"], input[type="radio"] { accent-color: rgb(var(--ink)); }
+  ::selection { background: rgb(var(--lens)); color: rgb(var(--on-lens)); }
+}
+
+@layer components {
+  /* A panel is a framed sheet: 1px ink hairline, cut square, no shadow. */
+  .card { @apply bg-surface border border-line-strong; }
+  .card-pad { @apply p-5; }
+
+  /* Buttons are pills: small mono uppercase with a bullet (the bullet gives way to an icon). */
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full h-9 px-5 font-mono text-[11px] font-normal uppercase tracking-[0.08em] whitespace-nowrap border border-line-strong transition-colors disabled:opacity-40 disabled:cursor-not-allowed; }
+  .btn:not(:has(svg))::before { content: "•"; font-size: 12px; }
+  .btn-primary { @apply btn bg-ink text-on-ink hover:bg-transparent hover:text-ink; }
+  .btn-ghost { @apply btn bg-transparent text-ink hover:bg-ink hover:text-on-ink; }
+  .btn-violet { @apply btn bg-lens text-on-lens hover:bg-lens-shade; }
+  .btn-danger { @apply btn bg-drift border-drift hover:bg-drift-ink hover:border-drift-ink; color: #fff; }
+
+  /* Fields are square frames; copy inside them is the typewriter voice. */
+  .input { @apply w-full bg-surface border border-line-control px-3 py-2 font-mono text-[13px] text-ink placeholder:text-ink-muted hover:border-line-strong focus:outline-none focus:border-line-strong focus:ring-1 focus:ring-line-strong; }
+  .label { @apply block font-mono text-[11px] font-normal uppercase tracking-[0.08em] text-ink-muted mb-1.5; }
+
+  /* Tables: hairlines, no fills. */
+  .th { @apply text-left font-mono text-[10px] font-normal uppercase tracking-[0.08em] text-ink-muted px-4 py-2.5 border-b border-line-strong; }
+  .td { @apply px-4 py-3 text-sm border-t border-line; }
+
+  /* Badges are pills in mono uppercase. */
+  .chip { @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-[0.06em] whitespace-nowrap; }
+
+  /* Headings: quiet uppercase grotesk; at most one word in serif italic. */
+  .ma-h1 { @apply text-[30px] leading-[36px] font-normal uppercase tracking-[-0.01em] text-ink; }
+  .ma-h3 { @apply text-xs leading-[18px] font-medium uppercase tracking-[0.02em] text-ink; }
+  .ma-it { font-family: "Instrument Serif", Georgia, serif; font-style: italic; text-transform: none; letter-spacing: 0; font-size: 1.15em; }
+  .ma-copy { @apply font-mono text-[13px] leading-[21px]; }
+  .ma-label { @apply font-mono text-[11px] leading-4 uppercase tracking-[0.08em] text-ink-muted; }
+}
+
+@keyframes ma-sweep { to { transform: rotate(360deg); } }
+@keyframes ma-ping { 0% { transform: scale(1); opacity: .6; } 100% { transform: scale(1.9); opacity: 0; } }
+.ma-sweep { animation: ma-sweep 12s linear infinite; }
+.ma-ping { animation: ma-ping 2.4s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .ma-sweep, .ma-ping, .animate-pulse { animation: none; } }
+::-webkit-scrollbar { width: 10px; height: 10px; } ::-webkit-scrollbar-thumb { background: rgb(var(--line)); border-radius: 999px; } ::-webkit-scrollbar-track { background: transparent; }

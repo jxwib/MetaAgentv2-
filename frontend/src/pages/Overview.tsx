@@ -58,13 +58,13 @@ export default function Overview() {
           {data.trend.length === 0 ? <Empty>No activity yet.</Empty> : (
             <ResponsiveContainer width="100%" height={240}>
               <BarChart data={data.trend} margin={{ left: -20, right: 8, top: 8 }} maxBarSize={56}>
-                <CartesianGrid stroke="#1D3A3A" strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="date" tick={{ fill: '#94A3B8', fontSize: 11 }} stroke="#2A4D4D" />
-                <YAxis tick={{ fill: '#94A3B8', fontSize: 11 }} stroke="#2A4D4D" allowDecimals={false} />
-                <Tooltip cursor={{ fill: '#142C2C' }} contentStyle={{ background: '#0C1C1C', border: '1px solid #1D3A3A', borderRadius: 10, fontSize: 12 }} />
-                <Bar isAnimationActive={false} dataKey="aligned" stackId="1" fill="#34D399" fillOpacity={0.75} name="Aligned" />
-                <Bar isAnimationActive={false} dataKey="uncertain" stackId="1" fill="#FBBF24" fillOpacity={0.8} name="Uncertain" />
-                <Bar isAnimationActive={false} dataKey="drift" stackId="1" fill="#F87171" fillOpacity={0.85} name="Drift" radius={[6, 6, 0, 0]} />
+                <CartesianGrid stroke="#CFCCC3" strokeDasharray="3 3" vertical={false} />
+                <XAxis dataKey="date" tick={{ fill: '#5F5E58', fontSize: 11 }} stroke="#84817A" />
+                <YAxis tick={{ fill: '#5F5E58', fontSize: 11 }} stroke="#84817A" allowDecimals={false} />
+                <Tooltip cursor={{ fill: '#E4E2DB' }} contentStyle={{ background: '#F6F5F1', border: '1px solid #CFCCC3', borderRadius: 0, fontSize: 12 }} />
+                <Bar isAnimationActive={false} dataKey="aligned" stackId="1" fill="#1E6B47" fillOpacity={0.75} name="Aligned" />
+                <Bar isAnimationActive={false} dataKey="uncertain" stackId="1" fill="#E3A21A" fillOpacity={0.8} name="Uncertain" />
+                <Bar isAnimationActive={false} dataKey="drift" stackId="1" fill="#D92D2D" fillOpacity={0.85} name="Drift" radius={0} />
               </BarChart>
             </ResponsiveContainer>
           )}
