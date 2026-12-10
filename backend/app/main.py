@@ -87,7 +87,24 @@ async def lifespan(app: FastAPI):
     S.detector = await run_in_threadpool(Detector, MODELS_DIR)
     with SessionLocal() as db:
         seed(db)
+    sweeper = asyncio.create_task(_approval_sweeper())
     yield
+    sweeper.cancel()
+
+
+async def _approval_sweeper():
+    """Apply settings.approval_timeout_s on the server: unanswered requests expire, fail-closed."""
+    while True:
+        await asyncio.sleep(5)
+        try:
+            with SessionLocal() as db:
+                events = engine.expire_stale_approvals(db, load_settings(db).get("approval_timeout_s") or 0)
+            if events:
+                await broadcast(events)
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:  # never let the sweeper die; the next tick retries
+            print(f"approval sweeper: {type(exc).__name__}: {exc}")
 
 
 app = FastAPI(title="MetaAgent", version="1.0", lifespan=lifespan)
@@ -423,8 +440,12 @@ def get_run(run_id: int, db=Depends(get_db)):
     d = serialize_run(r, db, full=True)
     a = r.agent
     d["detector"] = a.detector
-    d["thresholds"] = load_settings(db)["thresholds"][a.detector]
+    st = load_settings(db)
+    d["thresholds"] = st["thresholds"][a.detector]
     d["high_risk_tools"] = a.high_risk_tools or []
+    # The policy values decide() reads, so the dashboard can explain each decision with the real numbers.
+    d["policy"] = {"recovery_k": st.get("recovery_k"), "pause_p_cal": st.get("pause_p_cal"),
+                   "always_approve_high_risk": bool(st.get("always_approve_high_risk"))}
     return d
 
 

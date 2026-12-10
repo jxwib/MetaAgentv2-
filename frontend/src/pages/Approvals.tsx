@@ -14,7 +14,7 @@ export function ApprovalCard({ a, onDone }: { a: any; onDone: () => void }) {
     <div className={`card card-pad ${pending ? 'border-fuchsia-500/40' : ''}`}>
       <div className="flex items-center gap-2 flex-wrap">
         <DecisionBadge decision={a.kind === 'approval' ? 'human_approval' : 'clarify'} />
-        <Link to={`/monitoring/${a.run_id}`} className="text-sm text-electric-400 hover:underline">{a.agent_name} · run #{a.run_id}</Link>
+        <Link to={`/monitoring/${a.run_id}${a.step ? `?step=${a.step.index}` : ''}`} className="text-sm text-electric-400 hover:underline">{a.agent_name} · run #{a.run_id}</Link>
         {a.step && <><StateBadge state={a.step.state} /><span className="text-xs text-slate-400">p={num(a.step.p_cal, 3)}</span></>}
         <span className="flex-1" /><span className="text-xs text-slate-500">{ago(a.created_at)}</span>
         {!pending && <span className="chip bg-navy-800 text-slate-300">{a.status}</span>}

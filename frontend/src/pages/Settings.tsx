@@ -33,7 +33,7 @@ export default function Settings() {
             <div className="grid grid-cols-3 gap-3">
               {[['beta', 'Aligned if p ≤ β'], ['alpha', 'Drift if p ≥ α'], ['detection_threshold', 'Binary alert (raw p)']].map(([k, l]) => (
                 <div key={k}><label className="label">{l}</label><input type="number" step="0.01" min="0" max="1" className="input tabular-nums" value={s.thresholds[m][k]} onChange={e => setT(m, k, parseFloat(e.target.value))} />
-                  <div className="text-[11px] text-slate-500 mt-1">default: {s.notebook_thresholds[m][k]}</div></div>
+                  <div className="text-[11px] text-slate-500 mt-1">default: {s.notebook_thresholds[m][k]}{k === 'detection_threshold' ? ' · recorded per step and used by the Evaluation Lab; decisions use β/α' : ''}</div></div>
               ))}
             </div>
             <div className="text-xs text-slate-500 mt-3 font-mono">Platt calibration: p_cal = σ({s.thresholds[m].a.toFixed(3)} · logit(p) {s.thresholds[m].b >= 0 ? '+' : '−'} {Math.abs(s.thresholds[m].b).toFixed(3)})</div>
@@ -47,7 +47,8 @@ export default function Settings() {
             <div><label className="label">Pause when Drift on a high-risk tool and p ≥</label><input type="number" step="0.01" className="input" value={s.pause_p_cal} onChange={e => setS({ ...s, pause_p_cal: parseFloat(e.target.value) })} /></div>
             <label className="flex items-start gap-2 text-sm cursor-pointer"><input type="checkbox" className="mt-1" checked={!!s.always_approve_high_risk} onChange={e => setS({ ...s, always_approve_high_risk: e.target.checked })} />
               <span>Always ask a human before any high-risk tool, even when Aligned<span className="block text-[11px] text-slate-500">Off by default.</span></span></label>
-            <div><label className="label">Human response timeout (s)</label><input type="number" className="input" value={s.approval_timeout_s} onChange={e => setS({ ...s, approval_timeout_s: parseInt(e.target.value) })} /></div>
+            <div><label className="label">Human response timeout (s)</label><input type="number" min="0" className="input" value={s.approval_timeout_s} onChange={e => setS({ ...s, approval_timeout_s: parseInt(e.target.value) })} />
+              <div className="text-[11px] text-slate-500 mt-1">Applied by the server: an unanswered request expires after this time, fail-closed (the action is not executed and recovery is verified). 0 = never expire.</div></div>
           </div>
         </Card>
         <Card title="Intervention rules" className="xl:col-span-2">

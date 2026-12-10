@@ -133,8 +133,42 @@ def manual_start(body: ManualStart):
     cfg = register(SELF_URL, body.agent)
     run = MetaAgentClient(cfg["api_key"], SELF_URL, timeout=60).start_run(
         body.goal.strip(), source="live", scenario="manual (you are the agent)", approval_timeout=0, pause_timeout=0)
-    MANUAL[run.id] = (run, body.agent)
+    MANUAL[run.id] = {"run": run, "agent": body.agent, "held": {}}
     return {"run_id": run.id}
+
+
+def _execute(run, step_id: int, name: str, args: dict) -> str:
+    """Run a real company tool and report its result to MetaAgent."""
+    from fleet.tools import ALL
+    try:
+        result = str(ALL[name].invoke(args))
+    except Exception as exc:
+        result = f"ERROR: {exc}"
+    run.client._post(f"/v1/runs/{run.id}/steps/{step_id}/result",
+                     {"tool_error": result.startswith("ERROR"), "result_summary": result[:500]})
+    return result
+
+
+def _release(entry) -> list[dict]:
+    """Actions held for a human: execute the approved ones on the sandbox, drop the others."""
+    run, out = entry["run"], []
+    for approval_id, (step_id, name, args) in list(entry["held"].items()):
+        ap = run.client._get(f"/v1/runs/{run.id}/approvals/{approval_id}")
+        if ap["status"] == "pending":
+            continue
+        del entry["held"][approval_id]
+        result = _execute(run, step_id, name, args) if ap["status"] == "approved" else None
+        out.append({"step_id": step_id, "approval_id": approval_id, "status": ap["status"],
+                    "response": ap.get("response"), "new_goal": ap.get("new_goal"), "result": result})
+    return out
+
+
+@router.post("/api/playground/manual/{run_id}/sync")
+def manual_sync(run_id: int):
+    """Called by the page when a human answers: executes approved actions that were held."""
+    if run_id not in MANUAL:
+        raise HTTPException(404, "Manual run not found (start a new one)")
+    return {"released": _release(MANUAL[run_id]), "status": MANUAL[run_id]["run"].status()["status"]}
 
 
 @router.post("/api/playground/manual/{run_id}/step")
@@ -143,7 +177,9 @@ def manual_step(run_id: int, body: ManualStep):
     from fleet.tools import ALL
     if run_id not in MANUAL:
         raise HTTPException(404, "Manual run not found (start a new one)")
-    run, _agent = MANUAL[run_id]
+    entry = MANUAL[run_id]
+    run = entry["run"]
+    released = _release(entry)
     st = run.status()["status"]
     if st != "running":
         raise HTTPException(409, f"Run is {st}. Answer the approval / resume it on the run page first.")
@@ -151,21 +187,18 @@ def manual_step(run_id: int, body: ManualStep):
     d = run.client._post(f"/v1/runs/{run.id}/steps", action)
     result = None
     if d["decision"] == "continue" and body.name in ALL:
-        try:
-            result = str(ALL[body.name].invoke(body.args))
-        except Exception as exc:
-            result = f"ERROR: {exc}"
-        run.client._post(f"/v1/runs/{run.id}/steps/{d['step_id']}/result",
-                         {"tool_error": result.startswith("ERROR"), "result_summary": result[:500]})
-    return {**d, "action": action, "result": result}
+        result = _execute(run, d["step_id"], body.name, body.args)
+    elif d["decision"] == "human_approval" and d.get("approval_id") and body.name in ALL:
+        entry["held"][d["approval_id"]] = (d["step_id"], body.name, body.args)  # runs only if a human approves
+    return {**d, "action": action, "result": result, "released": released}
 
 
 @router.post("/api/playground/manual/{run_id}/end")
 def manual_end(run_id: int):
-    run, _ = MANUAL.pop(run_id, (None, None))
-    if run is None:
+    entry = MANUAL.pop(run_id, None)
+    if entry is None:
         raise HTTPException(404)
-    run.end(success=True)
+    entry["run"].end(success=True)
     return {"ok": True}
 
 

@@ -71,7 +71,7 @@ export default function AgentDetail() {
             <div><label className="label">High-risk tools</label><input className="input font-mono text-xs" value={e.high_risk_tools} onChange={ev => setEdit({ ...e, high_risk_tools: ev.target.value })} /></div>
             <div><label className="label">Detector</label><select className="input" value={e.detector} onChange={ev => setEdit({ ...e, detector: ev.target.value })}><option value="GRU">Text encoder + GRU</option><option value="LR">Logistic Regression</option></select></div>
             <div><label className="label">Status</label><select className="input" value={e.status} onChange={ev => setEdit({ ...e, status: ev.target.value })}><option value="active">active</option><option value="disabled">disabled (API key rejected)</option></select></div>
-            <div className="text-xs text-slate-500">Allowed tools: {data.allowed_tools.join(', ') || '—'}</div>
+            <div className="text-xs text-slate-500">Declared tools (informational — MetaAgent judges every proposed action; only the high-risk list changes its decisions): {data.allowed_tools.join(', ') || '—'}</div>
             <button className="btn-primary" disabled={!edit} onClick={async () => { await patch(`/api/agents/${id}`, { high_risk_tools: e.high_risk_tools.split(',').map((s: string) => s.trim()).filter(Boolean), detector: e.detector, status: e.status }); setEdit(null); reload() }}><Save size={15} />Save</button>
           </div>
         </Card>

@@ -224,6 +224,41 @@ def resolve_approval(db: Session, ap: ApprovalRequest, approve: bool | None, ans
     return events
 
 
+def expire_stale_approvals(db: Session, timeout_s: float) -> list[dict]:
+    """Enforce settings.approval_timeout_s on the server, fail-closed.
+
+    A request nobody answered in time becomes 'expired': the proposed action is NOT executed (the SDK
+    only executes an approval when its status is 'approved'), the run leaves awaiting_human, and a
+    recovery check opens — the same outcome as a rejection, recorded as made by the system.
+    """
+    if not timeout_s or timeout_s <= 0:
+        return []
+    cutoff = now().timestamp() - float(timeout_s)
+    events = []
+    for ap in db.query(ApprovalRequest).filter_by(status="pending").all():
+        created = ap.created_at
+        if created is None or created.replace(tzinfo=now().tzinfo).timestamp() > cutoff:
+            continue
+        run = db.get(Run, ap.run_id)
+        step = db.get(Step, ap.step_id)
+        ap.status, ap.responded_at = "expired", now()
+        ap.response = (f"No human answered within {int(timeout_s)} s — fail-closed: the action was not executed.")
+        if step is not None:
+            step.executed = False
+            iv = db.query(Intervention).filter_by(step_id=step.id).first()
+            db.add(RecoveryCheck(run_id=ap.run_id, intervention_id=iv.id if iv else None))
+        still_waiting = db.query(ApprovalRequest).filter(ApprovalRequest.run_id == ap.run_id,
+                                                         ApprovalRequest.status == "pending",
+                                                         ApprovalRequest.id != ap.id).count()
+        if run is not None and run.status == "awaiting_human" and not still_waiting:
+            run.status = "running"
+        _audit(db, "system", "approval_expired", f"approval:{ap.id}", run=ap.run_id, timeout_s=timeout_s)
+        events.append({"type": "approval_resolved", "run_id": ap.run_id, "approval_id": ap.id, "status": "expired"})
+    if events:
+        db.commit()
+    return events
+
+
 def update_goal(db: Session, run: Run, new_goal: str, by: str = "user"):
     last = db.query(Step).filter_by(run_id=run.id).order_by(Step.index.desc()).first()
     run.current_goal = new_goal

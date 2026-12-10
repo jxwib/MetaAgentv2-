@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AlertTriangle, CheckCircle2, Cpu, Download, Play, Send, XCircle } from 'lucide-react'
-import { api, num, post } from '../api'
+import { api, num, post, useLive } from '../api'
 import { Card, DecisionBadge, StateBadge } from '../components/ui'
 
 export function LLMStatus({ onReady }: { onReady: (models: string[]) => void }) {
@@ -23,7 +23,8 @@ export function LLMStatus({ onReady }: { onReady: (models: string[]) => void }) 
       <Cpu size={20} className="text-electric-400" />
       <div className="flex-1 min-w-[240px]">
         <div className="text-sm text-white font-medium flex items-center gap-2">
-          Local LLM (Ollama) {st.running ? <span className="chip bg-emerald-500/15 text-emerald-300"><CheckCircle2 size={12} />running</span> : <span className="chip bg-red-500/15 text-red-300"><XCircle size={12} />not running</span>}
+          Local LLM (Ollama) {st.running ? (st.default_ready ? <span className="chip bg-emerald-500/15 text-emerald-300"><CheckCircle2 size={12} />ready</span>
+            : <span className="chip bg-amber-500/15 text-amber-200"><AlertTriangle size={12} />running · no model yet</span>) : <span className="chip bg-red-500/15 text-red-300"><XCircle size={12} />not running</span>}
         </div>
         <div className="text-xs text-slate-400 mt-0.5">
           {st.running ? <>Models on this computer: <span className="font-mono">{st.models.join(', ') || 'none yet'}</span></> :
@@ -129,9 +130,18 @@ export function ManualTab({ a }: { a: any }) {
     try {
       let parsed = {}; try { parsed = JSON.parse(args || '{}') } catch { throw new Error('Args must be valid JSON') }
       const d = await post(`/api/playground/manual/${runId}/step`, { name: tool, args: parsed })
-      setSteps(s => [...s, d])
+      setSteps(s => [...merge(s, d.released || []), d])
     } catch (e: any) { setErr(e.message) } finally { setBusy(false) }
   }
+  // A human answered in Interventions: approved actions held by the server now run on the sandbox.
+  function merge(list: any[], released: any[]) {
+    if (!released.length) return list
+    return list.map(st => { const r = released.find(x => x.step_id === st.step_id); return r ? { ...st, human: r } : st })
+  }
+  useLive(async ev => {
+    if (!runId || ev.type !== 'approval_resolved' || ev.run_id !== runId) return
+    try { const r = await post(`/api/playground/manual/${runId}/sync`); setSteps(s => merge(s, r.released)) } catch { /* run ended */ }
+  })
   return (
     <div className="grid xl:grid-cols-5 gap-4">
       <Card title="1. Goal" className="xl:col-span-2">
@@ -162,7 +172,14 @@ export function ManualTab({ a }: { a: any }) {
               <div className="font-mono text-[11px] text-slate-400 mt-1 break-all">{d.action.raw}</div>
               {d.result && <div className="font-mono text-[11px] text-emerald-200/80 mt-2 bg-navy-950/60 rounded-lg px-3 py-2 break-all">→ {d.result.slice(0, 400)}</div>}
               {d.message && <div className="text-xs text-slate-300 mt-2 bg-navy-950/70 border border-navy-700 rounded-lg px-3 py-2">{d.message}</div>}
-              {d.approval_id && <div className="text-xs text-fuchsia-300 mt-2">Waiting for a human in <Link className="underline" to="/interventions">Interventions</Link>.</div>}
+              {d.approval_id && !d.human && <div className="text-xs text-fuchsia-300 mt-2">Waiting for a human in <Link className="underline" to="/interventions">Interventions</Link>.</div>}
+              {d.human && <div className="text-xs mt-2">
+                <span className={d.human.status === 'approved' ? 'text-emerald-300' : 'text-red-300'}>
+                  {d.human.status === 'approved' ? 'Approved by a human — executed on the sandbox.' : d.human.status === 'expired' ? 'Nobody answered in time — not executed (fail-closed).' : d.human.status === 'rejected' ? 'Rejected by a human — not executed.' : `Answered — not executed.${d.human.new_goal ? ' Goal updated: ' + d.human.new_goal : ''}`}
+                </span>
+                {d.human.response && <span className="text-slate-400"> Note: {d.human.response}</span>}
+                {d.human.result && <div className="font-mono text-[11px] text-emerald-200/80 mt-2 bg-navy-950/60 rounded-lg px-3 py-2 break-all">→ {d.human.result.slice(0, 400)}</div>}
+              </div>}
             </div>))}</div>)}
       </Card>
     </div>

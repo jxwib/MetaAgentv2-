@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Play, Square, Inbox, History, ClipboardCheck } from 'lucide-react'
 import { ago, num, post, useResource } from '../api'
@@ -6,6 +6,22 @@ import { Card, DecisionBadge, Empty, ErrorBox, Loading, PageHeader, RunStatus, S
 import { ApprovalCard } from './Approvals'
 
 type Tab = 'attention' | 'history' | 'approvals'
+
+/** Deep links from Live Monitoring (?iv=ID or ?approval=ID): the record to scroll to and highlight. */
+function useFocus(key: 'iv' | 'approval', ready: boolean) {
+  const [params] = useSearchParams()
+  const id = params.get(key) ? Number(params.get(key)) : null
+  useEffect(() => {
+    if (id != null && ready) document.getElementById(`${key}-${id}`)?.scrollIntoView({ block: 'center' })
+  }, [id, ready])
+  return id
+}
+const FOCUS = 'ring-2 ring-ink ring-offset-2 ring-offset-paper'
+
+function ApprovalList({ items, onDone }: { items: any[]; onDone: () => void }) {
+  const focus = useFocus('approval', items.length > 0)
+  return <div className="space-y-3">{items.map(a => <div key={a.id} id={`approval-${a.id}`} className={`scroll-mt-24 ${focus === a.id ? FOCUS : ''}`}><ApprovalCard a={a} onDone={onDone} /></div>)}</div>
+}
 
 function RecoveryChip({ r }: { r: any }) {
   if (!r) return <span className="text-xs text-slate-500">—</span>
@@ -46,7 +62,7 @@ function Attention() {
     <div>
       <HeldRuns />
       {!data ? <Loading /> : data.length === 0 ? <Card><Empty>Nothing needs a human right now. High-risk or ambiguous actions will appear here for approval or clarification.</Empty></Card> :
-        <div className="space-y-3">{data.map(a => <ApprovalCard key={a.id} a={a} onDone={reload} />)}</div>}
+        <ApprovalList items={data} onDone={reload} />}
     </div>
   )
 }
@@ -54,9 +70,10 @@ function Attention() {
 function HistoryTab() {
   const [type, setType] = useState('')
   const [shadow, setShadow] = useState(true)
-  const [open, setOpen] = useState<number | null>(null)
-  const { data, error } = useResource<any[]>(`/api/interventions?include_shadow=${shadow}`, ev => ev.type === 'intervention' || ev.type === 'recovery' || ev.type?.startsWith('approval'))
+  const { data, error } = useResource<any[]>(`/api/interventions?include_shadow=${shadow}&limit=2000`, ev => ev.type === 'intervention' || ev.type === 'recovery' || ev.type?.startsWith('approval'))
   const rows = useMemo(() => (data || []).filter(i => !type || i.type === type), [data, type])
+  const focus = useFocus('iv', !!data)
+  const [open, setOpen] = useState<number | null>(focus)
   if (error) return <ErrorBox error={error} />
   if (!data) return <Loading />
   return (
@@ -75,11 +92,11 @@ function HistoryTab() {
             <thead><tr>{['Intervention', 'Proposed action', 'Detection', 'Agent · run', 'Human', 'Recovery', 'When'].map(h => <th key={h} className="th">{h}</th>)}</tr></thead>
             <tbody>{rows.map(i => (
               <Fragment key={i.id}>
-                <tr className="hover:bg-navy-850/70 cursor-pointer" onClick={() => setOpen(open === i.id ? null : i.id)}>
+                <tr id={`iv-${i.id}`} className={`hover:bg-navy-850/70 cursor-pointer scroll-mt-24 ${focus === i.id ? 'bg-sunken outline outline-2 outline-ink' : ''}`} onClick={() => setOpen(open === i.id ? null : i.id)}>
                   <td className="td"><div className="flex items-center gap-1.5"><DecisionBadge decision={i.type} />{i.shadow && <span className="chip bg-slate-500/10 text-slate-400">shadow</span>}</div></td>
                   <td className="td"><div className="font-mono text-xs text-white">{actionLabel(i.step?.action)}</div><div className="font-mono text-[11px] text-slate-500 max-w-[260px] truncate">{argsPreview(i.step?.action, 80)}</div></td>
                   <td className="td"><div className="flex items-center gap-2"><StateBadge state={i.step?.state} /><span className="text-xs text-slate-400 tabular-nums">p={num(i.step?.p_cal, 2)}</span></div></td>
-                  <td className="td"><Link onClick={e => e.stopPropagation()} to={`/monitoring/${i.run_id}`} className="text-sm text-electric-400 hover:underline">{i.agent_name}</Link><div className="text-[11px] text-slate-500">run #{i.run_id} · step {i.step_index ?? '—'}</div></td>
+                  <td className="td"><Link onClick={e => e.stopPropagation()} to={`/monitoring/${i.run_id}${i.step_index != null ? `?step=${i.step_index}` : ''}`} className="text-sm text-electric-400 hover:underline">{i.agent_name}</Link><div className="text-[11px] text-slate-500">run #{i.run_id} · step {i.step_index ?? '—'}</div></td>
                   <td className="td text-xs">{i.approval ? <span className="chip bg-navy-800 text-slate-300">{i.approval.kind}: {i.approval.status}</span> : <span className="text-slate-500">—</span>}</td>
                   <td className="td"><RecoveryChip r={i.recovery} /></td>
                   <td className="td text-xs text-slate-400 whitespace-nowrap">{ago(i.created_at)}</td>
@@ -109,7 +126,7 @@ function ApprovalHistory() {
   if (!data) return <Loading />
   const done = data.filter(a => a.status !== 'pending')
   return done.length === 0 ? <Card><Empty>No answered requests yet.</Empty></Card> :
-    <div className="space-y-3">{done.map(a => <ApprovalCard key={a.id} a={a} onDone={reload} />)}</div>
+    <ApprovalList items={done} onDone={reload} />
 }
 
 export default function Interventions() {

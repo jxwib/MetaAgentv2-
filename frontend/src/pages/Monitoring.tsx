@@ -61,7 +61,7 @@ function Runs() {
   if (!data) return <Loading />
   if (!data.length) return <Card><Empty>No runs yet. Start one from <Link to="/sandbox" className="text-electric-400 hover:underline">Company Sandbox</Link>, or connect an agent with the SDK.</Empty></Card>
   return (
-    <div className="grid xl:grid-cols-[340px_1fr] gap-5 items-start">
+    <div className="grid grid-cols-1 xl:grid-cols-[340px_minmax(0,1fr)] gap-5 items-start">
       <div className="card card-pad xl:sticky xl:top-6">
         <div className="space-y-2 mb-3">
           <input className="input" placeholder="Search goal, scenario or #id" value={q} onChange={e => setQ(e.target.value)} />

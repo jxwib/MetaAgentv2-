@@ -2,13 +2,15 @@ import { Area, CartesianGrid, ComposedChart, Line, ReferenceArea, ReferenceLine,
 
 const STATE_COLOR: Record<string, string> = { Aligned: '#1E6B47', Uncertain: '#E3A21A', Drift: '#D92D2D' }
 
-export default function DriftChart({ steps, beta, alpha, onset, groundTruth, segments, interventions, height = 300 }:
-  { steps: any[]; beta: number; alpha: number; onset?: number | null; groundTruth?: number | null; segments?: any[]; interventions?: any[]; height?: number }) {
+export default function DriftChart({ steps, beta, alpha, onset, groundTruth, segments, interventions, height = 300, selected, onSelect }:
+  { steps: any[]; beta: number; alpha: number; onset?: number | null; groundTruth?: number | null; segments?: any[]; interventions?: any[]; height?: number; selected?: number | null; onSelect?: (index: number) => void }) {
   const data = steps.map(s => ({ index: s.index, p: s.p_cal, raw: s.p_raw, state: s.state, name: s.action?.name || s.action?.type, decision: s.decision }))
   const maxX = Math.max(5, ...data.map(d => d.index))
   return (
     <ResponsiveContainer width="100%" height={height}>
-      <ComposedChart data={data} margin={{ top: 14, right: 44, left: -10, bottom: 0 }}>
+      <ComposedChart data={data} margin={{ top: 14, right: 44, left: -10, bottom: 0 }} style={onSelect ? { cursor: 'pointer' } : undefined}
+        onClick={(e: any) => { if (onSelect && e && e.activeLabel != null) onSelect(Number(e.activeLabel)) }}>
+        {selected != null && <ReferenceArea x1={selected - 0.4} x2={selected + 0.4} fill="#4E5B33" fillOpacity={0.12} ifOverflow="hidden" />}
         <defs>
           <linearGradient id="pfill" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#1A1A18" stopOpacity={0.10} />
