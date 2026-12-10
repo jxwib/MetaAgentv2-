@@ -4,6 +4,7 @@ import { Activity, Bot } from 'lucide-react'
 import { ago, num, useResource } from '../api'
 import { Card, Empty, ErrorBox, Loading, PageHeader, RunStatus, SourceBadge } from '../components/ui'
 import RunDetail from '../components/RunDetail'
+import { peakClass } from '../components/RunsTable'
 import { AgentsGrid } from './Agents'
 
 const STATUSES = ['running', 'awaiting_human', 'paused', 'completed', 'stopped', 'failed']
@@ -14,7 +15,7 @@ function RunList({ runs, selected, onSelect }: { runs: any[]; selected?: number;
   return (
     <div className="space-y-1.5 max-h-[calc(100vh-260px)] overflow-y-auto pr-1">
       {runs.map(r => {
-        const peak = r.max_p >= 0.55 ? 'text-red-300' : r.max_p > 0.42 ? 'text-amber-200' : 'text-emerald-300'
+        const peak = peakClass(r.peak_state)
         return (
           <button key={r.id} onClick={() => onSelect(r.id)}
             className={`w-full text-left rounded-xl border px-3 py-2.5 transition-colors ${selected === r.id ? 'border-electric-500/60 bg-electric-500/10' : 'border-navy-700 bg-navy-850 hover:border-navy-600'}`}>

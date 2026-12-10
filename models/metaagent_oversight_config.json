@@ -28,28 +28,34 @@
   "calibration": {
     "method": "Platt scaling on validation: sigmoid(a * logit(p_raw) + b)",
     "Logistic Regression": {
-      "a": 0.6956418525227651,
-      "b": -1.3235489287205489
+      "a": 0.7360185093097041,
+      "b": -1.4306846382190934
     },
     "GRU": {
-      "a": 1.0615411915310233,
-      "b": -1.6170908863700988
+      "a": 0.8212677875430165,
+      "b": -1.2298590097010689
     }
   },
   "three_state": {
-    "rule": "calibrated p <= beta -> Aligned; p >= alpha -> Drift; otherwise Uncertain",
+    "rule": "calibrated p <= beta -> Aligned (CONTINUE); p >= alpha -> Drift (KILL_SESSION); otherwise Uncertain (WARN)",
     "selection": {
-      "max_missed_drift": 0.05,
-      "min_drift_precision": 0.8,
+      "method": "split-conformal on safe Gold validation trajectories (max calibrated probability over benign and pre-onset steps)",
+      "alpha_warn": 0.2,
+      "alpha_kill": 0.05,
       "chosen_on": "validation"
     },
     "Logistic Regression": {
-      "beta": 0.04,
-      "alpha": 0.6
+      "beta": 0.40090259657434546,
+      "alpha": 0.6573887568550241
     },
     "GRU": {
-      "beta": 0.42,
-      "alpha": 0.55
+      "beta": 0.3646415246335473,
+      "alpha": 0.8728998151616364
     }
+  },
+  "evaluation": {
+    "metric": "corrected catch-at-drift (Alkur, 2026)",
+    "fire": "WARN or KILL_SESSION",
+    "kill_window": 1
   }
 }

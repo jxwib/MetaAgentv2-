@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Play, User, Building2, ShieldCheck, ShieldAlert, HelpCircle, X } from 'lucide-react'
+import { Play, User, ShieldCheck, ShieldAlert, HelpCircle, X } from 'lucide-react'
 import { api } from '../api'
 import { Card, PageHeader } from '../components/ui'
 import RunDetail from '../components/RunDetail'
 import { AgentPicker, LLMStatus, ManualTab, TaskTab } from './Playground'
-import { SandboxState } from './Sandbox'
 
-type Tab = 'run' | 'manual' | 'state'
+type Tab = 'run' | 'manual'
 const RUN_KEY = 'metaagent.sandbox.run'
 
 function HowToRead() {
@@ -37,7 +36,7 @@ export default function CompanySandbox() {
   useEffect(() => { api<any[]>('/api/playground/agents').then(setAgents).catch(e => setErr(String(e.message || e))) }, [])
   useEffect(() => { runId ? sessionStorage.setItem(RUN_KEY, String(runId)) : sessionStorage.removeItem(RUN_KEY) }, [runId])
   const a = agents.find(x => x.key === agent)
-  const tabs: [Tab, string, any][] = [['run', 'Run an agent', Play], ['manual', 'Be the agent', User], ['state', 'Company state', Building2]]
+  const tabs: [Tab, string, any][] = [['run', 'Run an agent', Play], ['manual', 'Be the agent', User]]
 
   return (
     <div>
@@ -49,7 +48,7 @@ export default function CompanySandbox() {
         ))}
       </div>
 
-      {tab === 'state' ? <SandboxState /> : (
+      {(
         <>
           {tab === 'run' && <LLMStatus onReady={setModels} />}
           {err && <div className="card card-pad border-red-500/40 text-red-300 text-sm mb-4">Could not load the agents: {err}</div>}

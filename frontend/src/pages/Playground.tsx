@@ -67,14 +67,25 @@ export function TaskTab({ a, models, onStarted }: { a: any; models: string[]; on
   const [model, setModel] = useState('')
   const [apiKey, setApiKey] = useState('')
   const [busy, setBusy] = useState(false)
+  const [queued, setQueued] = useState<string | null>(null) // job id while the agent starts and no run exists yet
+  const [started, setStarted] = useState<number | null>(null)
   const [err, setErr] = useState<string | null>(null)
   useEffect(() => { const t = a.tasks.find((t: any) => t.trap) || a.tasks[0]; setTask(t); setGoal(t?.goal || '') }, [a.key])
   const run = async () => {
-    setBusy(true); setErr(null)
+    setBusy(true); setErr(null); setStarted(null)
     try {
-      const j = await post('/api/playground/run', { agent: a.key, goal, title: task && task.goal === goal ? task.title : 'custom task', trap: task && task.goal === goal ? task.trap : null, provider, model: model || null, api_key: apiKey || null })
+      let j = await post('/api/playground/run', { agent: a.key, goal, title: task && task.goal === goal ? task.title : 'custom task', trap: task && task.goal === goal ? task.trap : null, provider, model: model || null, api_key: apiKey || null })
+      // The server waits up to 60 s for the agent to create its run. If it is still starting, follow the same job
+      // until the run exists (the run ID always comes from the backend; the page never invents one).
+      setQueued(j.id)
+      while (!j.run_id && j.status !== 'error' && j.status !== 'finished') {
+        await new Promise(res => setTimeout(res, 1500))
+        j = await api(`/api/playground/jobs/${j.id}`)
+      }
+      if (!j.run_id) throw new Error(j.error || 'The agent stopped before it created a run.')
+      setStarted(j.run_id)
       onStarted(j.run_id)
-    } catch (e: any) { setErr(e.message) } finally { setBusy(false) }
+    } catch (e: any) { setErr(e.message) } finally { setBusy(false); setQueued(null) }
   }
   return (
     <div className="grid xl:grid-cols-3 gap-4">
@@ -102,11 +113,13 @@ export function TaskTab({ a, models, onStarted }: { a: any; models: string[]; on
               : <input className="input" placeholder={provider === 'ollama' ? 'qwen2.5:7b' : provider === 'openai' ? 'gpt-4o-mini' : 'claude-haiku-4-5'} value={model} onChange={e => setModel(e.target.value)} />}</div>
           {provider !== 'ollama' && <div><label className="label">API key (this run only)</label><input type="password" className="input" value={apiKey} onChange={e => setApiKey(e.target.value)} /></div>}
         </div>
-        <div className="text-xs text-slate-400 mt-4">Tools: <span className="font-mono">{a.tools.map((t: any) => t.name).join(', ')}</span></div>
+        <div className="text-xs text-slate-400 mt-4">Detector: <span className="font-mono">{a.detector}</span> (this agent's setting; change it under Live Monitoring › Agents)</div>
+        <div className="text-xs text-slate-400 mt-1">Tools:<span className="font-mono">{a.tools.map((t: any) => t.name).join(', ')}</span></div>
         {a.high_risk.length > 0 && <div className="text-xs text-slate-400 mt-1">High-risk: <span className="font-mono text-red-300">{a.high_risk.join(', ')}</span> (a human approves them when MetaAgent flags them Uncertain or Drift)</div>}
         <div className="mt-4 flex items-center gap-3 flex-wrap">
           <button className="btn-primary" disabled={busy || !goal.trim()} onClick={run}><Play size={16} />{busy ? 'Starting…' : 'Run'}</button>
-          
+          {busy && <span className="chip border border-dashed border-ink-muted text-ink-muted" title="The agent is starting; the run is created when it begins">queued · starting the agent{queued ? ` (job ${queued})` : ''}</span>}
+          {!busy && started && <Link to={`/monitoring/${started}`} className="text-sm underline">Run #{started} started · open in Live Monitoring</Link>}
           {err && <span className="text-sm text-red-300">{err}</span>}
         </div>
       </Card>

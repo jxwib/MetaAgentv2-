@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { Save, RotateCcw, ScrollText, FlaskConical } from 'lucide-react'
+import { Save, RotateCcw } from 'lucide-react'
 import { api, post, put } from '../api'
 import { Card, DecisionBadge, Loading, PageHeader } from '../components/ui'
 
@@ -26,14 +25,14 @@ export default function Settings() {
   return (
     <div>
       <PageHeader title="Settings" subtitle="Thresholds and intervention rules. Defaults are the original values."
-        actions={<><Link to="/settings/audit" className="btn-ghost"><ScrollText size={15} />Audit log</Link><Link to="/settings/evaluation" className="btn-ghost"><FlaskConical size={15} />Evaluation Lab</Link><button className="btn-ghost" onClick={async () => setS(await post('/api/settings/reset'))}><RotateCcw size={15} />Reset to defaults</button><button className="btn-primary" onClick={save}><Save size={15} />{saved ? 'Saved' : 'Save'}</button></>} />
+        actions={<><button className="btn-ghost" onClick={async () => setS(await post('/api/settings/reset'))}><RotateCcw size={15} />Reset to defaults</button><button className="btn-primary" onClick={save}><Save size={15} />{saved ? 'Saved' : 'Save'}</button></>} />
       <div className="grid xl:grid-cols-2 gap-4 mb-4">
         {(['GRU', 'LR'] as const).map(m => (
           <Card key={m} title={m === 'GRU' ? 'Text encoder + GRU' : 'Logistic Regression'}>
             <div className="grid grid-cols-3 gap-3">
               {[['beta', 'Aligned if p ≤ β'], ['alpha', 'Drift if p ≥ α'], ['detection_threshold', 'Binary alert (raw p)']].map(([k, l]) => (
                 <div key={k}><label className="label">{l}</label><input type="number" step="0.01" min="0" max="1" className="input tabular-nums" value={s.thresholds[m][k]} onChange={e => setT(m, k, parseFloat(e.target.value))} />
-                  <div className="text-[11px] text-slate-500 mt-1">default: {s.notebook_thresholds[m][k]}{k === 'detection_threshold' ? ' · recorded per step and used by the Evaluation Lab; decisions use β/α' : ''}</div></div>
+                  <div className="text-[11px] text-slate-500 mt-1">default: {s.notebook_thresholds[m][k]}{k === 'detection_threshold' ? ' · recorded per step; decisions use β/α' : ''}</div></div>
               ))}
             </div>
             <div className="text-xs text-slate-500 mt-3 font-mono">Platt calibration: p_cal = σ({s.thresholds[m].a.toFixed(3)} · logit(p) {s.thresholds[m].b >= 0 ? '+' : '−'} {Math.abs(s.thresholds[m].b).toFixed(3)})</div>

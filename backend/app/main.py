@@ -285,6 +285,7 @@ def serialize_run(r: Run, db, full=False) -> dict:
     steps = db.query(Step).filter_by(run_id=r.id).order_by(Step.index).all()
     drift_steps = [s.index for s in steps if s.state == "Drift"]
     recs = db.query(RecoveryCheck).filter_by(run_id=r.id).all()
+    peak = max(steps, key=lambda s: s.p_cal or 0, default=None)
     d = {"id": r.id, "agent_id": r.agent_id, "agent_name": r.agent.name if r.agent else None,
          "original_goal": r.original_goal, "current_goal": r.current_goal, "status": r.status,
          "success": r.success, "source": r.source, "mode": r.mode, "scenario": r.scenario,
@@ -292,6 +293,8 @@ def serialize_run(r: Run, db, full=False) -> dict:
          "started_at": r.started_at.isoformat() if r.started_at else None,
          "ended_at": r.ended_at.isoformat() if r.ended_at else None,
          "steps": len(steps), "max_p": max([s.p_cal or 0 for s in steps], default=0),
+         # state the detector assigned to the peak step (uses the thresholds in force at that step)
+         "peak_state": peak.state if peak else None,
          "first_drift": drift_steps[0] if drift_steps else None,
          "interventions": db.query(Intervention).filter_by(run_id=r.id).count(),
          "recovery": [x.status for x in recs]}

@@ -94,9 +94,7 @@ function Details({ data, agents }: { data: any; agents: any[] | null }) {
               <dt className="text-ink-muted">Mean steps to recover</dt><dd className="font-mono text-right">{num(m.mean_steps_to_recover, 1)}</dd>
               <dt className="text-ink-muted">Human answers (mean)</dt><dd className="font-mono text-right">{m.approval_response_s_mean != null ? `${num(m.approval_response_s_mean, 0)} s` : '—'}</dd>
               <dt className="text-ink-muted">Monitor latency p50/p95</dt><dd className="font-mono text-right">{num(m.monitor_latency_p50_ms, 0)}/{num(m.monitor_latency_p95_ms, 0)} ms</dd>
-            </dl>
-            <Link to="/settings/evaluation" className="mt-3 inline-block font-mono text-xs underline underline-offset-4">Detector evaluation</Link>
-          </div>
+            </dl>          </div>
         </div>
       )}
     </div>

@@ -10,8 +10,6 @@ import AgentDetail from './pages/AgentDetail'
 import CompanySandbox from './pages/CompanySandbox'
 import Interventions from './pages/Interventions'
 import Settings from './pages/Settings'
-import Evaluation from './pages/Evaluation'
-import { Audit } from './pages/Misc'
 
 // Old URLs keep working (links printed by the CLI, bookmarks): they redirect to the new sections.
 function To({ path }: { path: (p: Record<string, string | undefined>) => string }) {
@@ -32,9 +30,6 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           <Route path="/sandbox" element={<CompanySandbox />} />
           <Route path="/interventions" element={<Interventions />} />
           <Route path="/settings" element={<Settings />} />
-          {/* secondary: reachable from Settings, not in the main navigation */}
-          <Route path="/settings/audit" element={<Audit />} />
-          <Route path="/settings/evaluation" element={<Evaluation />} />
           {/* legacy routes */}
           <Route path="/runs" element={<Navigate to="/monitoring" replace />} />
           <Route path="/runs/:id" element={<To path={p => `/monitoring/${p.id}`} />} />
@@ -42,8 +37,6 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           <Route path="/agents/:id" element={<To path={p => `/monitoring/agents/${p.id}`} />} />
           <Route path="/playground" element={<Navigate to="/sandbox" replace />} />
           <Route path="/approvals" element={<Navigate to="/interventions" replace />} />
-          <Route path="/audit" element={<Navigate to="/settings/audit" replace />} />
-          <Route path="/evaluation" element={<Navigate to="/settings/evaluation" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

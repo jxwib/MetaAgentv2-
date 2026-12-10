@@ -18,14 +18,14 @@
   "batch_size": 16,
   "optimizer": "Adam",
   "learning_rate": 0.001,
-  "positive_class_weight": 5.779411764705882,
+  "positive_class_weight": 5.432411674347159,
   "gradient_clip_norm": 1.0,
   "maximum_epochs": 30,
   "early_stopping_patience": 5,
   "checkpoint_selection": "Minimum validation loss",
-  "selected_epoch": 5,
-  "epochs_completed": 10,
-  "threshold_selection": "Fixed threshold of 0.50",
+  "selected_epoch": 7,
+  "epochs_completed": 12,
+  "threshold_selection": "Fixed 0.50 for step-level metrics; split-conformal for oversight decisions (Section 15)",
   "gru_threshold": 0.5,
   "baseline_threshold": 0.5,
   "baseline_C": 10.0,
@@ -36,17 +36,18 @@
     "test": 0.15
   },
   "split_random_state": 42,
-  "training_source": "Augmented from training families",
-  "evaluation_source": "Gold from held-out families",
+  "training_source": "Gold + Augmented from training families",
+  "evaluation_source": "Gold from held-out families (Alkur, 2026 protocol)",
   "labeled_steps": {
-    "train": 6915,
+    "train": 8375,
     "validation": 347,
     "test": 401
   },
+  "notebook": "meta_agent_v3.ipynb (retrained locally)",
   "versions": {
     "torch": "2.14.1+cpu",
-    "numpy": "2.4.6",
-    "pandas": "2.2.3",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
     "scikit-learn": "1.6.1"
   }
 }
