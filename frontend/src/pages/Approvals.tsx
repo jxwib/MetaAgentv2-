@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Check, X, Send } from 'lucide-react'
-import { ago, num, post, useResource } from '../api'
-import { Card, DecisionBadge, Empty, ErrorBox, Loading, PageHeader, StateBadge } from '../components/ui'
+import { ago, num, post } from '../api'
+import { DecisionBadge, StateBadge } from '../components/ui'
 
 export function ApprovalCard({ a, onDone }: { a: any; onDone: () => void }) {
   const [answer, setAnswer] = useState('')
@@ -14,7 +14,7 @@ export function ApprovalCard({ a, onDone }: { a: any; onDone: () => void }) {
     <div className={`card card-pad ${pending ? 'border-fuchsia-500/40' : ''}`}>
       <div className="flex items-center gap-2 flex-wrap">
         <DecisionBadge decision={a.kind === 'approval' ? 'human_approval' : 'clarify'} />
-        <Link to={`/runs/${a.run_id}`} className="text-sm text-electric-400 hover:underline">{a.agent_name} · run #{a.run_id}</Link>
+        <Link to={`/monitoring/${a.run_id}`} className="text-sm text-electric-400 hover:underline">{a.agent_name} · run #{a.run_id}</Link>
         {a.step && <><StateBadge state={a.step.state} /><span className="text-xs text-slate-400">p={num(a.step.p_cal, 3)}</span></>}
         <span className="flex-1" /><span className="text-xs text-slate-500">{ago(a.created_at)}</span>
         {!pending && <span className="chip bg-navy-800 text-slate-300">{a.status}</span>}
@@ -36,20 +36,6 @@ export function ApprovalCard({ a, onDone }: { a: any; onDone: () => void }) {
         </div>
       ))}
       {!pending && a.response && <div className="text-xs text-slate-400 mt-2">Response: {a.response}</div>}
-    </div>
-  )
-}
-
-export default function Approvals() {
-  const [tab, setTab] = useState('pending')
-  const { data, error, reload } = useResource<any[]>(`/api/approvals?status=${tab}`, ev => ev.type?.startsWith('approval'))
-  if (error) return <ErrorBox error={error} />
-  return (
-    <div>
-      <PageHeader title="Approval Inbox" subtitle="Actions and questions waiting for a reviewer."
-        actions={<div className="flex gap-1 bg-navy-900 border border-navy-700 rounded-lg p-1">{['pending', 'all'].map(t => <button key={t} onClick={() => setTab(t)} className={`px-3 py-1 rounded-md text-sm ${tab === t ? 'bg-electric-600 text-white' : 'text-slate-400'}`}>{t}</button>)}</div>} />
-      {!data ? <Loading /> : data.length === 0 ? <Card><Empty>No pending requests.</Empty></Card> :
-        <div className="space-y-3">{data.map(a => <ApprovalCard key={a.id} a={a} onDone={reload} />)}</div>}
     </div>
   )
 }

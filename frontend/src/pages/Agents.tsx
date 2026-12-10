@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Plus, Copy, Check, X } from 'lucide-react'
 import { pct, post, useResource } from '../api'
-import { Card, Empty, ErrorBox, Loading, PageHeader } from '../components/ui'
+import { Card, Empty, ErrorBox, Loading } from '../components/ui'
 
 const DEFAULT_TOOLS = 'search_web, read_document, read_file, list_files, write_file, move_file, query_database, create_ticket, send_email, delete_file, run_shell, make_payment'
 const DEFAULT_RISK = 'send_email, delete_file, run_shell, make_payment'
@@ -68,7 +68,7 @@ function NewAgent({ onClose, onCreated }: { onClose: () => void; onCreated: () =
             <CopyBox text={created.api_key} />
             <p className="text-sm text-slate-300">Connect your LangGraph agent:</p>
             <CopyBox text={sdkSnippet(created.api_key, created.high_risk_tools)} />
-            <div className="flex justify-end"><Link to={`/agents/${created.id}`} className="btn-primary">Open agent</Link></div>
+            <div className="flex justify-end"><Link to={`/monitoring/agents/${created.id}`} className="btn-primary">Open agent</Link></div>
           </div>
         )}
       </div>
@@ -76,20 +76,23 @@ function NewAgent({ onClose, onCreated }: { onClose: () => void; onCreated: () =
   )
 }
 
-export default function Agents() {
-  const { data, error, reload } = useResource<any[]>('/api/agents')
+/** Registered agents (fleet + SDK-connected), with metrics and "Add agent". Shown in Live Monitoring → Agents. */
+export function AgentsGrid() {
+  const { data, error, reload } = useResource<any[]>('/api/agents', ev => ev.type === 'run_started' || ev.type === 'run_ended')
   const [open, setOpen] = useState(false)
   if (error) return <ErrorBox error={error} />
   return (
     <div>
-      <PageHeader title="Agents" subtitle="Registered agents and their oversight settings."
-        actions={<button className="btn-primary" onClick={() => setOpen(true)}><Plus size={16} />Add agent</button>} />
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <p className="text-sm text-slate-400">Agents monitored by MetaAgent. The Company Sandbox agents register themselves; connect your own with the SDK.</p>
+        <button className="btn-primary" onClick={() => setOpen(true)}><Plus size={16} />Add agent</button>
+      </div>
       {!data ? <Loading /> : data.length === 0 ? <Card><Empty>No agents registered.</Empty></Card> : (
         <div className="grid md:grid-cols-2 2xl:grid-cols-3 gap-4">
           {data.map(a => {
             const m = a.metrics || {}
             return (
-              <Link key={a.id} to={`/agents/${a.id}`} className="card card-pad hover:border-electric-500/50 transition-colors block">
+              <Link key={a.id} to={`/monitoring/agents/${a.id}`} className="card card-pad hover:border-electric-500/50 transition-colors block">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="text-white font-semibold">{a.name}</div>

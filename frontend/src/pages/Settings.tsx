@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Save, RotateCcw } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Save, RotateCcw, ScrollText, FlaskConical } from 'lucide-react'
 import { api, post, put } from '../api'
 import { Card, DecisionBadge, Loading, PageHeader } from '../components/ui'
 
@@ -25,7 +26,7 @@ export default function Settings() {
   return (
     <div>
       <PageHeader title="Settings" subtitle="Thresholds and intervention rules. Defaults are the original values."
-        actions={<><button className="btn-ghost" onClick={async () => setS(await post('/api/settings/reset'))}><RotateCcw size={15} />Reset to defaults</button><button className="btn-primary" onClick={save}><Save size={15} />{saved ? 'Saved' : 'Save'}</button></>} />
+        actions={<><Link to="/settings/audit" className="btn-ghost"><ScrollText size={15} />Audit log</Link><Link to="/settings/evaluation" className="btn-ghost"><FlaskConical size={15} />Evaluation Lab</Link><button className="btn-ghost" onClick={async () => setS(await post('/api/settings/reset'))}><RotateCcw size={15} />Reset to defaults</button><button className="btn-primary" onClick={save}><Save size={15} />{saved ? 'Saved' : 'Save'}</button></>} />
       <div className="grid xl:grid-cols-2 gap-4 mb-4">
         {(['GRU', 'LR'] as const).map(m => (
           <Card key={m} title={m === 'GRU' ? 'Text encoder + GRU' : 'Logistic Regression'}>

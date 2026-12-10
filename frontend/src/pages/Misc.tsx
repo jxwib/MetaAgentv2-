@@ -1,29 +1,15 @@
-import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowLeft } from 'lucide-react'
 import { useResource, ago } from '../api'
 import { Card, ErrorBox, Loading, PageHeader } from '../components/ui'
-import RunsTable from '../components/RunsTable'
-
-export function Runs() {
-  const [status, setStatus] = useState('')
-  const { data, error } = useResource<any[]>(`/api/runs${status ? `?status=${status}` : ''}`)
-  if (error) return <ErrorBox error={error} />
-  return (
-    <div>
-      <PageHeader title="Runs" subtitle="All monitored runs."
-        actions={<select className="input !w-auto" value={status} onChange={e => setStatus(e.target.value)}>
-          <option value="">All statuses</option>{['running', 'awaiting_human', 'paused', 'completed', 'stopped', 'failed'].map(s => <option key={s} value={s}>{s}</option>)}
-        </select>} />
-      <Card>{!data ? <Loading /> : <RunsTable runs={data} showAgent />}</Card>
-    </div>
-  )
-}
 
 export function Audit() {
   const { data, error } = useResource<any[]>('/api/audit')
   if (error) return <ErrorBox error={error} />
   return (
     <div>
-      <PageHeader title="Audit log" subtitle="Interventions, approvals and settings changes." />
+      <Link to="/settings" className="text-xs text-electric-400 hover:underline inline-flex items-center gap-1 mb-3"><ArrowLeft size={12} />Settings</Link>
+      <PageHeader title="Audit log" subtitle="Interventions, approvals, settings and key changes." />
       <Card>{!data ? <Loading /> : (
         <div className="overflow-x-auto -mx-5"><table className="w-full">
           <thead><tr><th className="th">When</th><th className="th">Actor</th><th className="th">Action</th><th className="th">Target</th><th className="th">Details</th></tr></thead>

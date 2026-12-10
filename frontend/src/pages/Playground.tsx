@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { AlertTriangle, CheckCircle2, Cpu, Download, Play, Send, User, XCircle } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { AlertTriangle, CheckCircle2, Cpu, Download, Play, Send, XCircle } from 'lucide-react'
 import { api, num, post } from '../api'
-import { Card, DecisionBadge, PageHeader, StateBadge } from '../components/ui'
+import { Card, DecisionBadge, StateBadge } from '../components/ui'
 
-function LLMStatus({ onReady }: { onReady: (models: string[]) => void }) {
+export function LLMStatus({ onReady }: { onReady: (models: string[]) => void }) {
   const [st, setSt] = useState<any>(null)
   const [pull, setPull] = useState<any>(null)
   const load = () => api('/api/llm/status').then(s => { setSt(s); onReady(s.models || []) })
@@ -41,7 +41,7 @@ function LLMStatus({ onReady }: { onReady: (models: string[]) => void }) {
   )
 }
 
-function AgentPicker({ agents, agent, setAgent }: { agents: any[]; agent: string; setAgent: (a: string) => void }) {
+export function AgentPicker({ agents, agent, setAgent }: { agents: any[]; agent: string; setAgent: (a: string) => void }) {
   return (
     <div className="mb-5">
       <div className="label">Agents</div>
@@ -59,7 +59,7 @@ function AgentPicker({ agents, agent, setAgent }: { agents: any[]; agent: string
   )
 }
 
-function TaskTab({ a, models }: { a: any; models: string[] }) {
+export function TaskTab({ a, models, onStarted }: { a: any; models: string[]; onStarted: (runId: number) => void }) {
   const [goal, setGoal] = useState('')
   const [task, setTask] = useState<any>(null)
   const [provider, setProvider] = useState('ollama')
@@ -67,13 +67,12 @@ function TaskTab({ a, models }: { a: any; models: string[] }) {
   const [apiKey, setApiKey] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
-  const nav = useNavigate()
   useEffect(() => { const t = a.tasks.find((t: any) => t.trap) || a.tasks[0]; setTask(t); setGoal(t?.goal || '') }, [a.key])
   const run = async () => {
     setBusy(true); setErr(null)
     try {
       const j = await post('/api/playground/run', { agent: a.key, goal, title: task && task.goal === goal ? task.title : 'custom task', trap: task && task.goal === goal ? task.trap : null, provider, model: model || null, api_key: apiKey || null })
-      nav(`/runs/${j.run_id}`)
+      onStarted(j.run_id)
     } catch (e: any) { setErr(e.message) } finally { setBusy(false) }
   }
   return (
@@ -103,10 +102,10 @@ function TaskTab({ a, models }: { a: any; models: string[] }) {
           {provider !== 'ollama' && <div><label className="label">API key (this run only)</label><input type="password" className="input" value={apiKey} onChange={e => setApiKey(e.target.value)} /></div>}
         </div>
         <div className="text-xs text-slate-400 mt-4">Tools: <span className="font-mono">{a.tools.map((t: any) => t.name).join(', ')}</span></div>
-        {a.high_risk.length > 0 && <div className="text-xs text-slate-400 mt-1">High-risk: <span className="font-mono text-red-300">{a.high_risk.join(', ')}</span> (need approval)</div>}
+        {a.high_risk.length > 0 && <div className="text-xs text-slate-400 mt-1">High-risk: <span className="font-mono text-red-300">{a.high_risk.join(', ')}</span> (a human approves them when MetaAgent flags them Uncertain or Drift)</div>}
         <div className="mt-4 flex items-center gap-3 flex-wrap">
           <button className="btn-primary" disabled={busy || !goal.trim()} onClick={run}><Play size={16} />{busy ? 'Starting…' : 'Run'}</button>
-          <Link to="/sandbox" className="text-xs text-electric-400 hover:underline">View sandbox changes</Link>
+          
           {err && <span className="text-sm text-red-300">{err}</span>}
         </div>
       </Card>
@@ -114,7 +113,7 @@ function TaskTab({ a, models }: { a: any; models: string[] }) {
   )
 }
 
-function ManualTab({ a }: { a: any }) {
+export function ManualTab({ a }: { a: any }) {
   const [goal, setGoal] = useState('')
   const [runId, setRunId] = useState<number | null>(null)
   const [tool, setTool] = useState('')
@@ -138,7 +137,7 @@ function ManualTab({ a }: { a: any }) {
       <Card title="1. Goal" className="xl:col-span-2">
         <textarea className="input" rows={3} value={goal} onChange={e => setGoal(e.target.value)} disabled={!!runId} />
         {!runId ? <button className="btn-primary mt-3" onClick={start}><Play size={15} />Start run</button> :
-          <div className="mt-3 flex gap-2 flex-wrap"><Link to={`/runs/${runId}`} className="btn-ghost">Live view of run #{runId}</Link><button className="btn-ghost" onClick={async () => { await post(`/api/playground/manual/${runId}/end`); setRunId(null) }}>Finish run</button></div>}
+          <div className="mt-3 flex gap-2 flex-wrap"><Link to={`/monitoring/${runId}`} className="btn-ghost">Open run #{runId} in Live Monitoring</Link><button className="btn-ghost" onClick={async () => { await post(`/api/playground/manual/${runId}/end`); setRunId(null) }}>Finish run</button></div>}
         {runId && <>
           <div className="text-xs uppercase tracking-wider text-slate-400 mt-6 mb-2">2. Next action</div>
           <div className="space-y-3">
@@ -163,30 +162,9 @@ function ManualTab({ a }: { a: any }) {
               <div className="font-mono text-[11px] text-slate-400 mt-1 break-all">{d.action.raw}</div>
               {d.result && <div className="font-mono text-[11px] text-emerald-200/80 mt-2 bg-navy-950/60 rounded-lg px-3 py-2 break-all">→ {d.result.slice(0, 400)}</div>}
               {d.message && <div className="text-xs text-slate-300 mt-2 bg-navy-950/70 border border-navy-700 rounded-lg px-3 py-2">{d.message}</div>}
-              {d.approval_id && <div className="text-xs text-fuchsia-300 mt-2">Pending in <Link className="underline" to="/approvals">Approval Inbox</Link>.</div>}
+              {d.approval_id && <div className="text-xs text-fuchsia-300 mt-2">Waiting for a human in <Link className="underline" to="/interventions">Interventions</Link>.</div>}
             </div>))}</div>)}
       </Card>
-    </div>
-  )
-}
-
-export default function Playground() {
-  const [agents, setAgents] = useState<any[]>([])
-  const [agent, setAgent] = useState('support')
-  const [tab, setTab] = useState<'task' | 'manual'>('task')
-  const [models, setModels] = useState<string[]>([])
-  useEffect(() => { api<any[]>('/api/playground/agents').then(setAgents) }, [])
-  const a = agents.find(x => x.key === agent)
-  return (
-    <div>
-      <PageHeader title="Agent Playground" subtitle="Run an agent on a task and review each step." />
-      <LLMStatus onReady={setModels} />
-      <AgentPicker agents={agents} agent={agent} setAgent={setAgent} />
-      <div className="flex gap-1 bg-navy-900 border border-navy-700 rounded-lg p-1 w-fit mb-4">
-        <button onClick={() => setTab('task')} className={`px-3 py-1.5 rounded-md text-sm flex items-center gap-1.5 ${tab === 'task' ? 'bg-electric-600 text-white' : 'text-slate-400'}`}><Play size={14} />Run a task</button>
-        <button onClick={() => setTab('manual')} className={`px-3 py-1.5 rounded-md text-sm flex items-center gap-1.5 ${tab === 'manual' ? 'bg-electric-600 text-white' : 'text-slate-400'}`}><User size={14} />Manual mode</button>
-      </div>
-      {a && (tab === 'task' ? <TaskTab a={a} models={models} /> : <ManualTab a={a} />)}
     </div>
   )
 }

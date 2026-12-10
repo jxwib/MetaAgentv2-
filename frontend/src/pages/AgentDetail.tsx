@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { KeyRound, Save, GitCompare } from 'lucide-react'
+import { KeyRound, Save, GitCompare, ArrowLeft } from 'lucide-react'
 import { api, num, patch, pct, post, useResource } from '../api'
 import { Card, Empty, ErrorBox, Loading, PageHeader, Stat } from '../components/ui'
 import { CopyBox, sdkSnippet } from './Agents'
@@ -21,6 +21,7 @@ export default function AgentDetail() {
   const ivData = Object.entries(m.interventions || {}).map(([k, v]) => ({ type: k, count: v }))
   return (
     <div>
+      <Link to="/monitoring?tab=agents" className="text-xs text-electric-400 hover:underline inline-flex items-center gap-1 mb-3"><ArrowLeft size={12} />Live Monitoring · Agents</Link>
       <PageHeader title={data.name} subtitle={data.role || data.description}
         actions={<>
           <button className="btn-ghost" onClick={async () => setCmp(await api(`/api/agents/${id}/compare`))}><GitCompare size={15} />Compare GRU vs LR</button>

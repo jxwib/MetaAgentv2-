@@ -14,7 +14,7 @@ export default function RunsTable({ runs, showAgent = false }: { runs: any[]; sh
         <tbody>
           {runs.map(r => (
             <tr key={r.id} className="hover:bg-navy-850/70">
-              <td className="td"><Link to={`/runs/${r.id}`} className="text-electric-400 hover:underline font-mono">#{r.id}</Link></td>
+              <td className="td"><Link to={`/monitoring/${r.id}`} className="text-electric-400 hover:underline font-mono">#{r.id}</Link></td>
               {showAgent && <td className="td text-slate-300">{r.agent_name}</td>}
               <td className="td max-w-md"><div className="truncate text-slate-200">{r.current_goal}</div><div className="mt-0.5 flex gap-1"><SourceBadge source={r.source} mode={r.mode} />{r.scenario && <span className="text-[11px] text-slate-500">{r.scenario}</span>}</div></td>
               <td className="td"><RunStatus status={r.status} /></td>

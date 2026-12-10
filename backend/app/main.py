@@ -472,6 +472,35 @@ async def respond_approval(approval_id: int, body: ApprovalIn, db=Depends(get_db
     return serialize_approval(ap, db)
 
 
+@app.get("/api/interventions")
+def list_interventions(limit: int = 300, include_shadow: bool = True, db=Depends(get_db)):
+    """Read-only intervention history across all runs (newest first), with step and recovery context."""
+    q = db.query(Intervention)
+    if not include_shadow:
+        q = q.filter(~Intervention.rule.like("shadow:%"))
+    out = []
+    for i in q.order_by(Intervention.id.desc()).limit(limit):
+        run = db.get(Run, i.run_id)
+        step = db.get(Step, i.step_id) if i.step_id else None
+        rec = (db.query(RecoveryCheck).filter_by(intervention_id=i.id)
+               .order_by(RecoveryCheck.id.desc()).first())
+        ap = db.query(ApprovalRequest).filter_by(step_id=i.step_id).first() if i.step_id else None
+        out.append({
+            "id": i.id, "run_id": i.run_id, "step_index": i.step_index, "type": i.type, "rule": i.rule,
+            "reason": i.reason, "message": i.message, "shadow": (i.rule or "").startswith("shadow:"),
+            "created_at": i.created_at.isoformat() if i.created_at else None,
+            "agent_id": run.agent_id if run else None,
+            "agent_name": run.agent.name if run and run.agent else None,
+            "run_goal": run.current_goal if run else None, "run_status": run.status if run else None,
+            "step": engine.serialize_step(step) if step else None,
+            "recovery": ({"status": rec.status, "aligned_streak": rec.aligned_streak,
+                          "steps_to_recover": rec.steps_to_recover} if rec else None),
+            "approval": ({"id": ap.id, "kind": ap.kind, "status": ap.status, "response": ap.response}
+                         if ap else None),
+        })
+    return out
+
+
 @app.get("/api/settings")
 def get_settings(db=Depends(get_db)):
     s = load_settings(db)

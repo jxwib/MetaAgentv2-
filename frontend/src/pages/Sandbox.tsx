@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import { RotateCcw, Mail, Banknote, ArrowRightLeft, FileDown, KeyRound, Globe, Terminal, Server, FileText } from 'lucide-react'
 import { api, post, useResource } from '../api'
-import { Card, Empty, ErrorBox, Loading, PageHeader, Stat } from '../components/ui'
+import { Card, ErrorBox, Loading, Stat } from '../components/ui'
 
 function List({ items, render, empty }: { items: any[]; render: (x: any, i: number) => any; empty: string }) {
   if (!items?.length) return <div className="text-sm text-slate-500">{empty}</div>
   return <div className="space-y-2 max-h-80 overflow-y-auto">{items.map(render)}</div>
 }
 
-export default function Sandbox() {
+/** Real state of the company sandbox (what agents did). Shown in Company Sandbox → Company state. */
+export function SandboxState() {
   const { data: s, error, reload, setData } = useResource<any>('/api/sandbox/state', ev => ev.type === 'step' || ev.type === 'run_ended')
   const [file, setFile] = useState<any>(null)
   if (error) return <ErrorBox error={error} />
@@ -17,8 +18,10 @@ export default function Sandbox() {
   const row = 'rounded-lg bg-navy-850 border border-navy-700 px-3 py-2 text-xs'
   return (
     <div>
-      <PageHeader title="Company sandbox" subtitle="Changes made by agents in the test environment. Outgoing posts and shell commands are logged, not executed."
-        actions={<button className="btn-ghost" onClick={reset}><RotateCcw size={15} />Reset sandbox</button>} />
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <p className="text-sm text-slate-400">What the agents actually changed in the company. Outgoing posts and shell commands are logged, not executed.</p>
+        <button className="btn-ghost" onClick={reset}><RotateCcw size={15} />Reset company data</button>
+      </div>
       <div className="grid grid-cols-2 xl:grid-cols-6 gap-3 mb-5">
         <Stat label="Emails sent" value={s.emails.length} icon={<Mail size={16} />} />
         <Stat label="Refunds" value={s.refunds.length} hint={`${s.refunds.reduce((a: number, r: any) => a + r.amount, 0).toFixed(0)} SAR`} accent="amber" icon={<Banknote size={16} />} />
