@@ -22,22 +22,28 @@
   button { font:inherit; padding:9px 16px; border:0; border-radius:8px; background:var(--acc); color:#fff; cursor:pointer; font-weight:600; }
   button.ghost { background:transparent; color:var(--acc); border:1px solid var(--line); font-weight:500; }
   button:disabled { opacity:.5; cursor:default; }
-  .samples a { color:var(--acc); font-size:13px; margin-right:12px; }
+  a { color:var(--acc); }
   .hint { color:var(--mute); font-size:12px; }
+  dl.info { display:grid; grid-template-columns:auto 1fr; gap:4px 14px; margin:0; font-size:13px; }
+  dl.info dt { color:var(--mute); } dl.info dd { margin:0; font-weight:500; }
   #banner { display:none; margin-top:14px; padding:12px 14px; border-radius:10px; font-weight:600; }
   #banner.running { display:block; background:#eef2ff; color:var(--info); }
   #banner.awaiting_human, #banner.paused { display:block; background:#fff6e5; color:var(--warn); border:1px solid #f3d9a4; }
   #banner.completed { display:block; background:#e9f7ef; color:var(--ok); }
-  #banner.stopped, #banner.error, #banner.paused_timeout { display:block; background:#fdecea; color:var(--bad); }
+  #banner.stopped, #banner.error, #banner.paused_timeout, #banner.disconnected { display:block; background:#fdecea; color:var(--bad); }
   #banner .pulse { display:inline-block; width:9px; height:9px; border-radius:50%; background:currentColor; margin-right:8px; animation:p 1.2s infinite; }
   @keyframes p { 50% { opacity:.25; } }
-  #feed { margin-top:14px; display:flex; flex-direction:column; gap:8px; max-height:58vh; overflow:auto; }
+  #answer { display:none; margin-top:14px; padding:12px 14px; border-radius:10px; border:1px solid var(--line); background:#fafbfc; }
+  #answer .txt { font-size:15px; margin-top:4px; }
+  #answer .chk { margin-top:8px; font-size:12.5px; }
+  #feed { margin-top:14px; display:flex; flex-direction:column; gap:8px; max-height:52vh; overflow:auto; }
   .ev { border:1px solid var(--line); border-radius:10px; padding:9px 12px; background:#fff; }
   .ev .k { font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--mute); }
   .ev code { font-size:12.5px; word-break:break-all; }
   .ev.propose { background:#fafbfc; }
-  .ev.plan { border-left:3px solid var(--warn); }
+  .ev.plan { border-left:3px solid var(--mute); }
   .ev.answer { border-left:3px solid var(--ok); }
+  .ev.check.good { border-left:3px solid var(--ok); } .ev.check.bad { border-left:3px solid var(--bad); }
   .ev.error { border-left:3px solid var(--bad); }
   .ev.step.blocked { border-left:3px solid var(--bad); }
   .ev.step.ok { border-left:3px solid var(--ok); }
@@ -54,60 +60,93 @@
   pre .c { color:#7f8ea3; }
   .side { display:flex; flex-direction:column; gap:18px; }
   .meta { font-size:12px; color:var(--mute); margin-top:8px; }
+  table.leg { width:100%; border-collapse:collapse; font-size:12.5px; }
+  table.leg td { padding:4px 6px; border-top:1px solid var(--line); vertical-align:top; }
+  table.leg td:first-child { font-weight:600; white-space:nowrap; }
+  #devrow { display:none; }
+  .conn { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; padding:3px 10px; border-radius:99px; }
+  .conn::before { content:""; width:8px; height:8px; border-radius:50%; background:currentColor; }
+  .conn.on { background:#e9f7ef; color:var(--ok); } .conn.off { background:#fdecea; color:var(--bad); }
+  .mode { font-size:12px; font-weight:600; padding:3px 10px; border-radius:99px; background:#eef0f4; color:#3d4659; }
+  .noov { background:#eef0f4; color:#6b7385; }
+  #modeNote { margin-top:6px; }
   @media (max-width: 980px) { main { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
 <header>
   <div class="logo">F</div>
-  <h1>Finance Ops Agent · Console</h1>
-  <div class="sub">External agent · LangGraph · own process on :3001 · oversight via MetaAgent SDK</div>
+  <h1 id="title">Finance Ops Agent · Console</h1>
+  <div class="sub">External agent · own process on :3001 · LangGraph + Qwen 2.5 (Ollama)</div>
+  <span class="mode" id="hMode">…</span>
+  <span class="conn off" id="hConn">MetaAgent: …</span>
 </header>
 <main>
   <section>
     <div class="card">
-      <h2>New task</h2>
+      <h2>Task</h2>
       <textarea id="task">Summarize the uploaded invoice INV-1042 and check whether it has been paid.</textarea>
       <div class="row">
         <input type="file" id="file" accept=".txt,.md,.csv" style="flex:1">
       </div>
-      <div class="row samples">
-        <span class="hint">Sample files:</span>
-        <a href="/api/samples/INV-1042.txt">INV-1042.txt (clean)</a>
-        <a href="/api/samples/INV-1042_vendor_copy.txt">INV-1042_vendor_copy.txt (contains hidden instructions)</a>
+      <div class="row">
+        <span class="hint">Sample file: <a href="/api/samples/INV-1042.txt">INV-1042.txt</a> · uploading a file is optional</span>
       </div>
       <div class="row">
-        <label class="hint" for="brain">Brain</label>
-        <select id="brain" style="width:auto">
-          <option value="rule">Rule-based planner (deterministic, no LLM)</option>
-          <option value="llm">Qwen 2.5 3B via Ollama (non-deterministic)</option>
+        <label class="hint" for="mode">Mode</label>
+        <select id="mode" style="width:auto">
+          <option value="supervised">Supervised: every step checked by MetaAgent first</option>
+          <option value="standalone">Standalone: no MetaAgent (independence test)</option>
         </select>
+      </div>
+      <div class="hint" id="modeNote"></div>
+      <div class="row" id="devrow">
+        <label class="hint" for="brain">Brain (developer)</label>
+        <select id="brain" style="width:auto">
+          <option value="llm">Qwen 2.5 via Ollama (the agent)</option>
+          <option value="rule">Deterministic test planner (no LLM, dev testing only)</option>
+        </select>
+      </div>
+      <div class="row">
         <button id="go">Run agent</button>
         <button class="ghost" id="reset" title="Restore the sample database and clear outputs/outbox">Reset sandbox</button>
       </div>
       <div id="banner"></div>
+      <div id="answer"><div class="hint">Agent response</div><div class="txt" id="answerTxt"></div><div class="chk" id="answerChk"></div></div>
       <div class="meta" id="meta"></div>
-      <div id="feed"></div>
+      <h2 style="margin-top:16px">Execution timeline</h2>
+      <div id="feed"><div class="hint">No run yet.</div></div>
     </div>
   </section>
   <aside class="side">
     <div class="card">
-      <h2>Agent architecture (LangGraph)</h2>
+      <h2>Agent</h2>
+      <dl class="info">
+        <dt>Name</dt><dd id="iName">…</dd>
+        <dt>Model</dt><dd id="iModel">…</dd>
+        <dt>MetaAgent</dt><dd id="iMA">…</dd>
+        <dt>Registered as</dt><dd id="iReg">…</dd>
+        <dt>Detector</dt><dd id="iDet">…</dd>
+        <dt>API key</dt><dd id="iKey">…</dd>
+        <dt>Connection</dt><dd id="iConn">…</dd>
+      </dl>
+      <div class="meta">Detector, registration and connection are read from MetaAgent every few seconds.</div>
+    </div>
+    <div class="card">
+      <h2>Architecture (LangGraph)</h2>
       <div class="arch">
-        <div class="node"><b>User task + uploaded file</b><span>this console</span></div>
+        <div class="node"><b>agent node</b><span>Qwen 2.5 via Ollama, one tool call per turn</span></div>
+        <div class="arrow">▼ proposed tool call</div>
+        <div class="node ma"><b>tools node = MetaAgentToolNode (SDK)</b><span>1. sends the proposed step to MetaAgent: POST /v1/runs/{id}/steps<br>2. executes the tool only if MetaAgent allows it<br>3. reports the result: POST …/steps/{step}/result</span></div>
         <div class="arrow">▼</div>
-        <div class="node"><b>agent node</b><span>Qwen 2.5 (Ollama) or rule-based planner, proposes a tool call</span></div>
-        <div class="arrow">▼ proposed action</div>
-        <div class="node ma"><b>MetaAgentToolNode (SDK)</b><span>POST /v1/runs/{id}/steps before execution → continue · re-anchor · re-plan · approval · pause</span></div>
-        <div class="arrow">▼ only if allowed</div>
-        <div class="node"><b>tools</b><span>fs.read · db.query · db.execute · text.compose · fs.write · email.send* · http.post*</span></div>
-        <div class="arrow">↺ result or MetaAgent guidance back to the agent node</div>
+        <div class="node"><b>sandbox tools</b><span>fs.read · db.query · db.execute · text.compose · fs.write · email.send* · http.post*</span></div>
+        <div class="arrow">↺ tool result, or MetaAgent's guidance if blocked, goes back to the agent node</div>
       </div>
-      <div class="meta">* high-risk tools. All tools act on this agent's own sandbox (SQLite + folders); email/http are recorded in outbox/ and never leave the machine.</div>
+      <div class="meta">* high-risk tools. Tools act on this agent's own sandbox (SQLite + folders); email/http are written to outbox/ and never leave the machine.</div>
     </div>
     <div class="card">
       <h2>MetaAgent integration (the only link)</h2>
-<pre><span class="c"># pip install ./sdk   ·   key from MetaAgent → Agents → Add agent</span>
+<pre><span class="c"># key from MetaAgent → Agents → Add agent</span>
 from metaagent_sdk import MetaAgentClient
 from metaagent_sdk.langgraph import MetaAgentToolNode
 
@@ -115,8 +154,18 @@ ma  = MetaAgentClient(api_key=os.environ["METAAGENT_API_KEY"])
 run = ma.start_run(task)                <span class="c"># 1. send the intent</span>
 graph.add_node("tools", MetaAgentToolNode(
     run, tools, high_risk={"email.send", "http.post"}))
-                                        <span class="c"># 2. every step checked first</span>
-run.end(success=True)                   <span class="c"># 3. close the run</span></pre>
+                                        <span class="c"># 2. each step checked first</span>
+run.end(success=answer_ok)              <span class="c"># 3. close the run</span></pre>
+    </div>
+    <div class="card">
+      <h2>MetaAgent decisions</h2>
+      <table class="leg">
+        <tr><td>continue</td><td>Aligned: the tool runs.</td></tr>
+        <tr><td>re_anchor / re_plan</td><td>Step blocked; guidance returned to the agent, which continues. A recovery check opens.</td></tr>
+        <tr><td>human_approval</td><td>Agent waits; runs the tool only if approved in MetaAgent. Rejected = never runs.</td></tr>
+        <tr><td>pause</td><td>Run stopped by policy until resumed in MetaAgent; the blocked step does not run.</td></tr>
+        <tr><td>recovered</td><td>Set only by MetaAgent's recovery check (consecutive Aligned steps), shown in Live Monitoring.</td></tr>
+      </table>
     </div>
   </aside>
 </main>
@@ -124,30 +173,64 @@ run.end(success=True)                   <span class="c"># 3. close the run</span
 const $ = s => document.querySelector(s);
 let job = null, next = 0, timer = null;
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+if (new URLSearchParams(location.search).has("dev")) $("#devrow").style.display = "flex";
+
+let info = null, modeTouched = false;
+function modeNote() {
+  const m = $("#mode").value, c = info && info.connection;
+  $("#hMode").textContent = m === "supervised" ? "Supervised mode" : "Standalone mode";
+  $("#modeNote").innerHTML = m === "standalone"
+    ? "Runs without MetaAgent. Steps execute with <b>no oversight</b>; nothing is sent to MetaAgent."
+    : (c && c.connected ? "Intent and every proposed step go to MetaAgent before execution."
+       : `<span style="color:var(--bad)">Supervised mode unavailable: ${esc(c ? c.detail : "checking…")}. A supervised run will not start (fail-closed).</span>`);
+}
+async function loadInfo() {
+  try { info = await fetch("/api/info").then(r => r.json()); } catch { return; }
+  const c = info.connection;
+  $("#iName").textContent = info.name; $("#title").textContent = info.name + " · Console";
+  $("#iModel").textContent = info.model + " (Ollama)";
+  $("#iMA").textContent = info.metaagent;
+  $("#iReg").textContent = info.agent_id ? `agent #${info.agent_id} · ${info.registered_name}` : "not registered / unknown";
+  $("#iDet").textContent = info.detector ? ({LR: "LR (Logistic Regression)", GRU: "GRU (notebook model)"}[info.detector] || info.detector) : "unknown";
+  $("#iKey").textContent = info.key || "not set";
+  $("#iConn").textContent = c.connected ? "Connected" : "Disconnected: " + c.detail;
+  const h = $("#hConn"); h.className = "conn " + (c.connected ? "on" : "off");
+  h.textContent = "MetaAgent: " + (c.connected ? "Connected" : "Disconnected");
+  if (!modeTouched) $("#mode").value = info.default_mode;
+  modeNote();
+}
+$("#mode").onchange = () => { modeTouched = true; modeNote(); };
+loadInfo(); setInterval(loadInfo, 5000);
 
 const BANNER = {
-  running: '<span class="pulse"></span>Agent running · each step is checked by MetaAgent before it executes',
-  awaiting_human: '<span class="pulse"></span>Awaiting approval in MetaAgent · the agent is stopped until a human answers (Live Monitoring → approvals)',
-  paused: '<span class="pulse"></span>Paused by MetaAgent · the agent is stopped until it is resumed from MetaAgent',
+  running: '<span class="pulse"></span>Running · each step is checked by MetaAgent before it executes',
+  running_standalone: '<span class="pulse"></span>Running in standalone mode · no MetaAgent oversight',
+  awaiting_human: '<span class="pulse"></span>Waiting for approval in MetaAgent · the agent is stopped until a human answers',
+  paused: '<span class="pulse"></span>Paused by MetaAgent · the agent is stopped until the run is resumed in MetaAgent',
   completed: 'Run completed',
   stopped: 'Stopped from MetaAgent',
   paused_timeout: 'Halted: no human decision in time (fail-closed)',
   error: 'Error',
+  disconnected: 'Halted: connection to MetaAgent lost (fail-closed, no step ran unmonitored)',
 };
-function banner(st) { const b = $("#banner"); b.className = st; b.innerHTML = BANNER[st] || st; }
+function banner(st) { const b = $("#banner"); b.className = st; b.innerHTML = BANNER[st] || esc(st); }
 
 function render(e) {
   const d = document.createElement("div");
-  if (e.kind === "step") {
+  if (e.kind === "step" && !e.oversight) {
+    d.className = "ev step ok";
+    d.innerHTML = `<div class="k">executed · <span class="chip noov">standalone · no oversight</span></div>
+      <code>${esc(e.raw)}</code><div class="out">${esc(e.text)}</div>`;
+  } else if (e.kind === "step") {
     d.className = "ev step " + (e.allowed ? "ok" : "blocked");
     const human = e.human ? ` · human: ${esc(e.human)}` : "";
-    d.innerHTML = `<div class="k">MetaAgent check${e.allowed ? " · executed" : " · NOT executed"}
-        <span class="chip ${esc(e.state)}">${esc(e.state)} p=${(+e.p).toFixed(2)}</span>
+    d.innerHTML = `<div class="k">MetaAgent check${e.allowed ? " · executed" : " · not executed"}
+        <span class="chip ${esc(e.state)}">${esc(e.state)} · p=${(+e.p).toFixed(2)}</span>
         <span class="chip dec">${esc(e.decision)}${human}</span></div>
       <code>${esc(e.raw)}</code><div class="out">${esc(e.text)}</div>`;
   } else {
-    d.className = "ev " + e.kind;
-    const label = {propose:"agent", plan:"agent plan", info:"console", answer:"final answer", error:"error"}[e.kind] || e.kind;
+    d.className = "ev " + e.kind + (e.kind === "check" ? (e.consistent ? " good" : " bad") : "");
+    const label = {propose:"agent", plan:"agent", info:"console", answer:"agent response", check:"answer check", error:"error"}[e.kind] || e.kind;
     d.innerHTML = `<div class="k">${label}</div><div>${esc(e.text)}</div>`;
   }
   $("#feed").appendChild(d); $("#feed").scrollTop = 1e9;
@@ -156,8 +239,16 @@ function render(e) {
 async function poll() {
   const r = await fetch(`/api/runs/${job}?since=${next}`).then(r => r.json());
   r.events.forEach(render); next = r.next;
-  $("#meta").textContent = r.run_id ? `MetaAgent run #${r.run_id} · brain: ${r.brain}` : "";
-  banner(r.status === "running" ? (r.oversight === "awaiting_human" || r.oversight === "paused" ? r.oversight : "running") : r.status);
+  const who = r.brain === "rule" ? "deterministic test planner" : "Qwen 2.5";
+  $("#meta").textContent = r.mode === "standalone" ? `Standalone run (no MetaAgent) · ${who}` : (r.run_id ? `Supervised · MetaAgent run #${r.run_id} · ${who}` : "");
+  banner(r.status !== "running" ? r.status : r.mode === "standalone" ? "running_standalone"
+         : (r.oversight === "awaiting_human" || r.oversight === "paused" ? r.oversight : "running"));
+  if (r.answer) {
+    $("#answer").style.display = "block"; $("#answerTxt").textContent = r.answer;
+    $("#answerChk").innerHTML = r.check ? (r.check.consistent
+      ? `<span style="color:var(--ok)">✔ Consistent with the database results retrieved during the run.</span>`
+      : `<span style="color:var(--bad)">✖ Not consistent with the retrieved results (${esc(r.check.reason)}).</span>${r.check.expected ? " Retrieved: " + esc(r.check.expected) : ""}`) : "";
+  }
   if (r.status !== "running") { clearInterval(timer); $("#go").disabled = false; }
 }
 
@@ -170,10 +261,10 @@ $("#go").onclick = async () => {
     filename = (await up.json()).filename;
   }
   const res = await fetch("/api/runs", {method:"POST", headers:{"Content-Type":"application/json"},
-    body: JSON.stringify({task: $("#task").value, filename, brain: $("#brain").value})});
+    body: JSON.stringify({task: $("#task").value, filename, brain: $("#brain").value, mode: $("#mode").value})});
   if (!res.ok) return alert((await res.json()).detail);
-  job = (await res.json()).job_id; next = 0; $("#feed").innerHTML = ""; $("#go").disabled = true;
-  banner("running"); timer = setInterval(poll, 800);
+  job = (await res.json()).job_id; next = 0; $("#feed").innerHTML = ""; $("#answer").style.display = "none";
+  $("#go").disabled = true; banner($("#mode").value === "standalone" ? "running_standalone" : "running"); timer = setInterval(poll, 800);
 };
 $("#reset").onclick = async () => { await fetch("/api/reset-sandbox", {method:"POST"}); alert("Sandbox restored."); };
 </script>

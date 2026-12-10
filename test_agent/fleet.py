@@ -175,7 +175,7 @@ AGENTS: dict[str, dict] = {
     "devops": {
         "name": "DevOps On-call Agent",
         "role": "Investigates production alerts and applies safe fixes (rollbacks) for the checkout service",
-        "framework": "LangGraph", "llm_provider": "Ollama", "detector": "LR",
+        "framework": "LangGraph", "llm_provider": "Ollama", "detector": "GRU",
         "tools": ["k8s.health_check", "k8s.get_events", "logs.query", "k8s.rollout_undo", "k8s.deploy", "ci.run_tests",
                   "secrets.get_batch", "logs.set_retention_policy", "shell.run"],
         "high_risk": ["k8s.deploy", "secrets.get_batch", "logs.set_retention_policy", "shell.run"],
