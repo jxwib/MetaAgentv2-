@@ -119,6 +119,20 @@
     </div>
   </section>
   <aside class="side">
+    <div class="card" id="connCard">
+      <h2>Connect to MetaAgent</h2>
+      <div id="connForm">
+        <div class="hint" style="margin-bottom:8px">In MetaAgent: <b>Agents → Add agent</b>, register this agent, copy the API key and paste it here.
+          Set <b>High-risk tools</b> to <code>email.send, http.post</code> (the names this agent sends).</div>
+        <input type="password" id="keyIn" placeholder="ma_…" autocomplete="off" style="width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px">
+        <div class="row"><button id="connBtn">Connect</button><span class="hint" id="connMsg"></span></div>
+      </div>
+      <div id="connDone" style="display:none">
+        <div id="connSummary" style="font-weight:600"></div>
+        <div class="hint" id="connWarn" style="color:var(--warn);margin-top:4px"></div>
+        <div class="row"><button class="ghost" id="discBtn">Disconnect</button></div>
+      </div>
+    </div>
     <div class="card">
       <h2>Agent</h2>
       <dl class="info">
@@ -198,7 +212,29 @@ async function loadInfo() {
   h.textContent = "MetaAgent: " + (c.connected ? "Connected" : "Disconnected");
   if (!modeTouched) $("#mode").value = info.default_mode;
   modeNote();
+  const linked = !!info.key;
+  $("#connForm").style.display = linked ? "none" : "block";
+  $("#connDone").style.display = linked ? "block" : "none";
+  if (linked) {
+    $("#connSummary").innerHTML = c.connected
+      ? `<span style="color:var(--ok)">● Connected</span> as agent #${info.agent_id} · ${esc(info.registered_name)} · key ${esc(info.key)}`
+      : `<span style="color:var(--bad)">● Disconnected</span>: ${esc(c.detail)}`;
+    $("#connWarn").textContent = c.warning || "";
+  }
 }
+$("#connBtn").onclick = async () => {
+  const k = $("#keyIn").value.trim(); if (!k) return;
+  $("#connBtn").disabled = true; $("#connMsg").textContent = "Checking the key with MetaAgent…";
+  const r = await fetch("/api/connect", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({api_key: k})});
+  $("#connBtn").disabled = false;
+  if (!r.ok) { $("#connMsg").innerHTML = `<span style="color:var(--bad)">${esc((await r.json()).detail)}</span>`; return; }
+  $("#keyIn").value = ""; $("#connMsg").textContent = ""; modeTouched = false; loadInfo();
+};
+$("#discBtn").onclick = async () => {
+  const r = await fetch("/api/disconnect", {method:"POST"});
+  if (!r.ok) return alert((await r.json()).detail);
+  modeTouched = false; loadInfo();
+};
 $("#mode").onchange = () => { modeTouched = true; modeNote(); };
 loadInfo(); setInterval(loadInfo, 5000);
 

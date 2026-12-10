@@ -1,6 +1,6 @@
 """Agent Console for the external Finance Ops agent (its own process, port 3001).
 
-    python server.py            # starts with or without METAAGENT_API_KEY
+    python server.py            # starts with or without a key; paste the key in the Console to connect
 
 Two modes, chosen per run:
   supervised  - (default when a key is set) intent + every proposed step go to MetaAgent through the
@@ -98,9 +98,11 @@ class RunIn(BaseModel):
     mode: str | None = None      # supervised | standalone; default: supervised if a key is set
 
 
-def connection() -> dict:
-    """Is MetaAgent reachable, and is this agent's key registered there? Read-only."""
-    st = {"key_configured": bool(KEY), "reachable": False, "registered": False, "connected": False,
+def connection(key: str | None = None) -> dict:
+    """Is MetaAgent reachable, does it accept this key, and which registered agent is it? Read-only:
+    the key is verified on an authenticated endpoint that creates nothing."""
+    key = KEY if key is None else key
+    st = {"key_configured": bool(key), "reachable": False, "registered": False, "connected": False,
           "detail": ""}
     try:
         httpx.get(f"{METAAGENT_URL}/api/health", timeout=3).raise_for_status()
@@ -108,22 +110,31 @@ def connection() -> dict:
     except Exception as exc:
         st["detail"] = f"MetaAgent not reachable at {METAAGENT_URL} ({type(exc).__name__})"
         return st
-    if not KEY:
-        st["detail"] = "No METAAGENT_API_KEY set: supervised mode unavailable"
+    if not key:
+        st["detail"] = "No API key: add the agent in MetaAgent and paste its key to connect"
         return st
     try:
+        r = httpx.get(f"{METAAGENT_URL}/v1/runs/0/status", headers={"Authorization": f"Bearer {key}"}, timeout=5)
+        if r.status_code == 401:
+            st["detail"] = "MetaAgent rejected the API key (invalid, rotated or agent disabled)"
+            return st
         for a in httpx.get(f"{METAAGENT_URL}/api/agents", timeout=5).json():
-            if a.get("api_key_prefix") == KEY[:10]:
+            if a.get("api_key_prefix") == key[:10]:
                 st.update(registered=True, agent_id=a["id"], detector=a["detector"], registered_name=a["name"],
-                          agent_status=a.get("status"))
+                          agent_status=a.get("status"), high_risk_tools=a.get("high_risk_tools") or [])
     except Exception as exc:
-        st["detail"] = f"Could not read the registration ({type(exc).__name__})"
+        st["detail"] = f"Could not verify the key ({type(exc).__name__})"
         return st
     st["connected"] = st["registered"] and st.get("agent_status", "active") == "active"
     if not st["registered"]:
         st["detail"] = "The API key is not registered in MetaAgent"
     elif not st["connected"]:
         st["detail"] = f"Agent is {st.get('agent_status')} in MetaAgent"
+    else:
+        missing = sorted(T.HIGH_RISK - set(st["high_risk_tools"]))
+        if missing:
+            st["warning"] = ("Registered high-risk tools do not include " + ", ".join(missing) +
+                             ": MetaAgent will not treat them as high-risk for this agent")
     return st
 
 
@@ -275,6 +286,34 @@ def poll(jid: int, since: int = 0):
     return {"status": job["status"], "run_id": job["run_id"], "oversight": oversight, "events": events,
             "next": since + len(events), "brain": job["brain"], "task": job["task"], "mode": job["mode"],
             "answer": job.get("answer"), "check": job.get("check")}
+
+
+class ConnectIn(BaseModel):
+    api_key: str
+
+
+@app.post("/api/connect")
+def connect(body: ConnectIn):
+    """Connect this agent to MetaAgent with the key from MetaAgent > Agents > Add agent. The key is kept
+    in memory only (never written to disk) and is shown masked."""
+    global KEY, METAAGENT
+    if any(j["status"] == "running" for j in JOBS.values()):
+        raise HTTPException(409, "Wait for the current run to finish")
+    key = body.api_key.strip()
+    c = connection(key)
+    if not c["connected"]:
+        raise HTTPException(400, c["detail"] or "Could not connect")
+    KEY, METAAGENT = key, MetaAgentClient(api_key=key, base_url=METAAGENT_URL)
+    return registration()
+
+
+@app.post("/api/disconnect")
+def disconnect():
+    global KEY, METAAGENT
+    if any(j["status"] == "running" for j in JOBS.values()):
+        raise HTTPException(409, "Wait for the current run to finish")
+    KEY, METAAGENT = "", None
+    return registration()
 
 
 @app.get("/api/info")
