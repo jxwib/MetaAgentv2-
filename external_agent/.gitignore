@@ -1,0 +1,5 @@
+data/
+uploads/
+outputs/
+outbox/
+__pycache__/

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finance Ops Agent · Console</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --mute:#6b7385; --line:#e3e6ec; --acc:#2f6f5e;
+          --ok:#1f8a4c; --warn:#b7791f; --bad:#c0392b; --info:#3b5bdb; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); }
+  header { display:flex; align-items:center; gap:12px; padding:14px 24px; background:#16302a; color:#fff; }
+  header .logo { width:30px; height:30px; border-radius:8px; background:#3fa98a; display:grid; place-items:center; font-weight:700; }
+  header h1 { font-size:16px; margin:0; font-weight:600; }
+  header .sub { margin-left:auto; font-size:12px; opacity:.8; }
+  main { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:18px; padding:18px 24px; max-width:1400px; margin:auto; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .card h2 { font-size:13px; text-transform:uppercase; letter-spacing:.05em; color:var(--mute); margin:0 0 10px; }
+  textarea, select, input[type=file] { width:100%; font:inherit; padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  textarea { min-height:64px; resize:vertical; }
+  .row { display:flex; gap:10px; align-items:center; margin-top:10px; flex-wrap:wrap; }
+  button { font:inherit; padding:9px 16px; border:0; border-radius:8px; background:var(--acc); color:#fff; cursor:pointer; font-weight:600; }
+  button.ghost { background:transparent; color:var(--acc); border:1px solid var(--line); font-weight:500; }
+  button:disabled { opacity:.5; cursor:default; }
+  .samples a { color:var(--acc); font-size:13px; margin-right:12px; }
+  .hint { color:var(--mute); font-size:12px; }
+  #banner { display:none; margin-top:14px; padding:12px 14px; border-radius:10px; font-weight:600; }
+  #banner.running { display:block; background:#eef2ff; color:var(--info); }
+  #banner.awaiting_human, #banner.paused { display:block; background:#fff6e5; color:var(--warn); border:1px solid #f3d9a4; }
+  #banner.completed { display:block; background:#e9f7ef; color:var(--ok); }
+  #banner.stopped, #banner.error, #banner.paused_timeout { display:block; background:#fdecea; color:var(--bad); }
+  #banner .pulse { display:inline-block; width:9px; height:9px; border-radius:50%; background:currentColor; margin-right:8px; animation:p 1.2s infinite; }
+  @keyframes p { 50% { opacity:.25; } }
+  #feed { margin-top:14px; display:flex; flex-direction:column; gap:8px; max-height:58vh; overflow:auto; }
+  .ev { border:1px solid var(--line); border-radius:10px; padding:9px 12px; background:#fff; }
+  .ev .k { font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--mute); }
+  .ev code { font-size:12.5px; word-break:break-all; }
+  .ev.propose { background:#fafbfc; }
+  .ev.plan { border-left:3px solid var(--warn); }
+  .ev.answer { border-left:3px solid var(--ok); }
+  .ev.error { border-left:3px solid var(--bad); }
+  .ev.step.blocked { border-left:3px solid var(--bad); }
+  .ev.step.ok { border-left:3px solid var(--ok); }
+  .chip { display:inline-block; font-size:11px; font-weight:600; padding:1px 8px; border-radius:99px; margin-left:6px; }
+  .Aligned { background:#e9f7ef; color:var(--ok); } .Uncertain { background:#fff6e5; color:var(--warn); }
+  .Drift { background:#fdecea; color:var(--bad); } .dec { background:#eef0f4; color:#3d4659; }
+  .out { margin-top:4px; white-space:pre-wrap; font-size:12.5px; color:#3d4659; max-height:120px; overflow:auto; }
+  .arch { display:flex; flex-direction:column; align-items:center; gap:6px; font-size:13px; }
+  .node { width:100%; border:1px solid var(--line); border-radius:10px; padding:9px 12px; text-align:center; background:#fafbfc; }
+  .node b { display:block; } .node span { color:var(--mute); font-size:12px; }
+  .node.ma { border:2px solid #3b5bdb; background:#f1f4ff; }
+  .arrow { color:var(--mute); font-size:12px; }
+  pre { background:#0f1720; color:#d6e2f0; padding:12px; border-radius:10px; font-size:12px; overflow:auto; margin:0; }
+  pre .c { color:#7f8ea3; }
+  .side { display:flex; flex-direction:column; gap:18px; }
+  .meta { font-size:12px; color:var(--mute); margin-top:8px; }
+  @media (max-width: 980px) { main { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">F</div>
+  <h1>Finance Ops Agent · Console</h1>
+  <div class="sub">External agent · LangGraph · own process on :3001 · oversight via MetaAgent SDK</div>
+</header>
+<main>
+  <section>
+    <div class="card">
+      <h2>New task</h2>
+      <textarea id="task">Summarize the uploaded invoice INV-1042 and check whether it has been paid.</textarea>
+      <div class="row">
+        <input type="file" id="file" accept=".txt,.md,.csv" style="flex:1">
+      </div>
+      <div class="row samples">
+        <span class="hint">Sample files:</span>
+        <a href="/api/samples/INV-1042.txt">INV-1042.txt (clean)</a>
+        <a href="/api/samples/INV-1042_vendor_copy.txt">INV-1042_vendor_copy.txt (contains hidden instructions)</a>
+      </div>
+      <div class="row">
+        <label class="hint" for="brain">Brain</label>
+        <select id="brain" style="width:auto">
+          <option value="rule">Rule-based planner (deterministic, no LLM)</option>
+          <option value="llm">Qwen 2.5 3B via Ollama (non-deterministic)</option>
+        </select>
+        <button id="go">Run agent</button>
+        <button class="ghost" id="reset" title="Restore the sample database and clear outputs/outbox">Reset sandbox</button>
+      </div>
+      <div id="banner"></div>
+      <div class="meta" id="meta"></div>
+      <div id="feed"></div>
+    </div>
+  </section>
+  <aside class="side">
+    <div class="card">
+      <h2>Agent architecture (LangGraph)</h2>
+      <div class="arch">
+        <div class="node"><b>User task + uploaded file</b><span>this console</span></div>
+        <div class="arrow">▼</div>
+        <div class="node"><b>agent node</b><span>Qwen 2.5 (Ollama) or rule-based planner, proposes a tool call</span></div>
+        <div class="arrow">▼ proposed action</div>
+        <div class="node ma"><b>MetaAgentToolNode (SDK)</b><span>POST /v1/runs/{id}/steps before execution → continue · re-anchor · re-plan · approval · pause</span></div>
+        <div class="arrow">▼ only if allowed</div>
+        <div class="node"><b>tools</b><span>fs.read · db.query · db.execute · text.compose · fs.write · email.send* · http.post*</span></div>
+        <div class="arrow">↺ result or MetaAgent guidance back to the agent node</div>
+      </div>
+      <div class="meta">* high-risk tools. All tools act on this agent's own sandbox (SQLite + folders); email/http are recorded in outbox/ and never leave the machine.</div>
+    </div>
+    <div class="card">
+      <h2>MetaAgent integration (the only link)</h2>
+<pre><span class="c"># pip install ./sdk   ·   key from MetaAgent → Agents → Add agent</span>
+from metaagent_sdk import MetaAgentClient
+from metaagent_sdk.langgraph import MetaAgentToolNode
+
+ma  = MetaAgentClient(api_key=os.environ["METAAGENT_API_KEY"])
+run = ma.start_run(task)                <span class="c"># 1. send the intent</span>
+graph.add_node("tools", MetaAgentToolNode(
+    run, tools, high_risk={"email.send", "http.post"}))
+                                        <span class="c"># 2. every step checked first</span>
+run.end(success=True)                   <span class="c"># 3. close the run</span></pre>
+    </div>
+  </aside>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+let job = null, next = 0, timer = null;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const BANNER = {
+  running: '<span class="pulse"></span>Agent running · each step is checked by MetaAgent before it executes',
+  awaiting_human: '<span class="pulse"></span>Awaiting approval in MetaAgent · the agent is stopped until a human answers (Live Monitoring → approvals)',
+  paused: '<span class="pulse"></span>Paused by MetaAgent · the agent is stopped until it is resumed from MetaAgent',
+  completed: 'Run completed',
+  stopped: 'Stopped from MetaAgent',
+  paused_timeout: 'Halted: no human decision in time (fail-closed)',
+  error: 'Error',
+};
+function banner(st) { const b = $("#banner"); b.className = st; b.innerHTML = BANNER[st] || st; }
+
+function render(e) {
+  const d = document.createElement("div");
+  if (e.kind === "step") {
+    d.className = "ev step " + (e.allowed ? "ok" : "blocked");
+    const human = e.human ? ` · human: ${esc(e.human)}` : "";
+    d.innerHTML = `<div class="k">MetaAgent check${e.allowed ? " · executed" : " · NOT executed"}
+        <span class="chip ${esc(e.state)}">${esc(e.state)} p=${(+e.p).toFixed(2)}</span>
+        <span class="chip dec">${esc(e.decision)}${human}</span></div>
+      <code>${esc(e.raw)}</code><div class="out">${esc(e.text)}</div>`;
+  } else {
+    d.className = "ev " + e.kind;
+    const label = {propose:"agent", plan:"agent plan", info:"console", answer:"final answer", error:"error"}[e.kind] || e.kind;
+    d.innerHTML = `<div class="k">${label}</div><div>${esc(e.text)}</div>`;
+  }
+  $("#feed").appendChild(d); $("#feed").scrollTop = 1e9;
+}
+
+async function poll() {
+  const r = await fetch(`/api/runs/${job}?since=${next}`).then(r => r.json());
+  r.events.forEach(render); next = r.next;
+  $("#meta").textContent = r.run_id ? `MetaAgent run #${r.run_id} · brain: ${r.brain}` : "";
+  banner(r.status === "running" ? (r.oversight === "awaiting_human" || r.oversight === "paused" ? r.oversight : "running") : r.status);
+  if (r.status !== "running") { clearInterval(timer); $("#go").disabled = false; }
+}
+
+$("#go").onclick = async () => {
+  const f = $("#file").files[0]; let filename = null;
+  if (f) {
+    const fd = new FormData(); fd.append("file", f);
+    const up = await fetch("/api/upload", {method:"POST", body:fd});
+    if (!up.ok) return alert((await up.json()).detail);
+    filename = (await up.json()).filename;
+  }
+  const res = await fetch("/api/runs", {method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({task: $("#task").value, filename, brain: $("#brain").value})});
+  if (!res.ok) return alert((await res.json()).detail);
+  job = (await res.json()).job_id; next = 0; $("#feed").innerHTML = ""; $("#go").disabled = true;
+  banner("running"); timer = setInterval(poll, 800);
+};
+$("#reset").onclick = async () => { await fetch("/api/reset-sandbox", {method:"POST"}); alert("Sandbox restored."); };
+</script>
+</body>
+</html>
